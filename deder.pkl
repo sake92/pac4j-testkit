@@ -1,0 +1,62 @@
+amends "https://sake92.github.io/deder/config/v0.14.1/DederProject.pkl"
+
+local const testkit: JavaModule = new {
+  id = "pac4j-testkit"
+  root = "testkit"
+  deps {
+    "org.pac4j:pac4j-core:6.1.0"
+    "org.pac4j:pac4j-http:6.1.0"
+    "org.pac4j:pac4j-jwt:6.1.0"
+    "org.pac4j:pac4j-oidc:6.1.0"
+    "org.pac4j:pac4j-oauth:6.1.0"
+    "com.squareup.okhttp3:okhttp:5.2.1"
+    "no.nav.security:mock-oauth2-server:4.0.0"
+  }
+  publish = true
+  pomSettings {
+    groupId = "ba.sake"
+    artifactId = "pac4j-testkit"
+    name = "pac4j-testkit"
+    description = "Framework-agnostic testkit for pac4j security library integrations"
+    url = "https://github.com/sake92/pac4j-testkit"
+    licenses {
+      new PomLicense {
+        name = "Apache 2.0 License"
+        url = "https://www.apache.org/licenses/LICENSE-2.0"
+      }
+    }
+    developers {
+      new PomDeveloper {
+        id = "sake92"
+        name = "Sakib Hadžiavdić"
+        email = "sake92@sake.ba"
+      }
+    }
+    scm {
+      url = "https://github.com/sake92/pac4j-testkit"
+      connection = "scm:git:git://github.com/sake92/pac4j-testkit.git"
+    }
+  }
+}
+
+local const undertowExample: JavaModule = new {
+  id = "undertow-example"
+  root = "examples/undertow"
+  moduleDeps { testkit }
+  deps {
+    "org.pac4j:undertow-pac4j:6.0.0"
+    "io.undertow:undertow-core:2.3.18.Final"
+  }
+}
+
+local const undertowExampleTest: JavaTestModule = new {
+  id = "undertow-example-test"
+  root = "examples/undertow/test"
+  moduleDeps { undertowExample }
+  deps {
+    "com.github.sbt.junit:jupiter-interface:0.16.0"
+    "org.junit.jupiter:junit-jupiter-api:5.12.2"
+  }
+}
+
+modules { testkit; undertowExample; undertowExampleTest }

@@ -1,0 +1,22 @@
+package org.pac4j.testkit;
+
+/** Mandated paths, test credentials, and role constants shared by all scenarios and configs. */
+public final class TestConstants {
+
+    public static final String PROTECTED_PATH = "/protected";
+    public static final String PROTECTED_ADMIN_PATH = "/protected/admin";
+    public static final String LOGIN_PATH = "/login";
+    public static final String CALLBACK_PATH = "/callback";
+    public static final String LOGOUT_PATH = "/logout";
+
+    public static final String USERNAME = "testuser";
+    public static final String PASSWORD = "testpass";
+    public static final String ADMIN_USERNAME = "admin";
+    public static final String ADMIN_PASSWORD = "adminpass";
+    public static final String API_KEY = "test-api-key";
+
+    public static final String ROLE_USER = "ROLE_USER";
+    public static final String ROLE_ADMIN = "ROLE_ADMIN";
+
+    private TestConstants() {}
+}
