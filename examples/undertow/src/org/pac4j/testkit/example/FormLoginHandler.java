@@ -1,94 +1,28 @@
 package org.pac4j.testkit.example;
 
-import io.undertow.Undertow;
 import io.undertow.server.HttpServerExchange;
 import io.undertow.server.handlers.BlockingHandler;
-import io.undertow.server.handlers.PathHandler;
 import io.undertow.server.handlers.form.EagerFormParsingHandler;
 import io.undertow.server.handlers.form.FormData;
 import io.undertow.server.handlers.form.FormDataParser;
 import io.undertow.server.handlers.form.FormEncodedDataDefinition;
 import io.undertow.server.handlers.form.FormParserFactory;
-import io.undertow.server.session.InMemorySessionManager;
-import io.undertow.server.session.SessionAttachmentHandler;
-import io.undertow.server.session.SessionCookieConfig;
 import io.undertow.util.Headers;
 import io.undertow.util.Methods;
 import io.undertow.util.StatusCodes;
-import java.net.InetSocketAddress;
-import org.pac4j.core.adapter.FrameworkAdapter;
 import org.pac4j.core.config.Config;
 import org.pac4j.core.context.CallContext;
 import org.pac4j.core.credentials.UsernamePasswordCredentials;
 import org.pac4j.http.client.indirect.FormClient;
 import org.pac4j.undertow.context.UndertowSessionStore;
 import org.pac4j.undertow.context.UndertowWebContext;
-import org.pac4j.undertow.handler.CallbackHandler;
-import org.pac4j.undertow.handler.LogoutHandler;
-import org.pac4j.undertow.handler.SecurityHandler;
-import org.pac4j.undertow.profile.UndertowProfileManager;
 
-public class UndertowTestServer implements AutoCloseable {
+/** Creates the Undertow form login handler (GET returns HTML form, POST validates credentials). */
+final class FormLoginHandler {
 
-    private final Undertow server;
-    private final int port;
+    private FormLoginHandler() {}
 
-    public UndertowTestServer(Config config) {
-        FrameworkAdapter.INSTANCE.applyDefaultSettingsIfUndefined(config);
-        config.setProfileManagerFactory(UndertowProfileManager::new);
-
-        var securityHandler = SecurityHandler.build(
-            exchange -> {
-                exchange.setStatusCode(StatusCodes.OK);
-                exchange.getResponseSender().send("OK");
-            },
-            config
-        );
-
-        var adminSecurityHandler = SecurityHandler.build(
-            exchange -> {
-                exchange.setStatusCode(StatusCodes.OK);
-                exchange.getResponseSender().send("ADMIN OK");
-            },
-            config,
-            null,
-            "admin"
-        );
-
-        var callbackHandler = CallbackHandler.build(config, null);
-
-        var logoutHandler = new LogoutHandler(config, "/");
-
-        var pathHandler = new PathHandler();
-        pathHandler.addExactPath("/login", createLoginHandler(config));
-        pathHandler.addExactPath("/protected", securityHandler);
-        pathHandler.addExactPath("/protected/admin", adminSecurityHandler);
-        pathHandler.addExactPath("/callback", callbackHandler);
-        pathHandler.addExactPath("/logout", logoutHandler);
-
-        var sessionManager = new InMemorySessionManager("SessionManager");
-        var sessionConfig = new SessionCookieConfig();
-        var sessionHandler = new SessionAttachmentHandler(pathHandler, sessionManager, sessionConfig);
-
-        server = Undertow.builder()
-            .addHttpListener(0, "localhost")
-            .setHandler(sessionHandler)
-            .build();
-        server.start();
-
-        port = ((InetSocketAddress) server.getListenerInfo().get(0).getAddress()).getPort();
-    }
-
-    public String baseUrl() {
-        return "http://localhost:" + port;
-    }
-
-    @Override
-    public void close() {
-        server.stop();
-    }
-
-    private static BlockingHandler createLoginHandler(Config config) {
+    static BlockingHandler create(Config config) {
         var factory = FormParserFactory.builder()
             .addParser(new FormEncodedDataDefinition())
             .build();

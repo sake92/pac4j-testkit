@@ -5,12 +5,12 @@ import org.pac4j.testkit.FormScenarios;
 import org.pac4j.testkit.TestConfigs;
 
 class FormSelfTest {
-    private static UndertowTestServer server;
+    private static FormTestServer server;
     private static String serverUrl;
 
     @BeforeAll
     static void startServer() {
-        server = new UndertowTestServer(TestConfigs.formConfig());
+        server = new FormTestServer(TestConfigs.formConfig());
         serverUrl = server.baseUrl();
     }
 

@@ -5,12 +5,12 @@ import org.pac4j.testkit.CookieScenarios;
 import org.pac4j.testkit.TestConfigs;
 
 class CookieSelfTest {
-    private static UndertowTestServer server;
+    private static CookieTestServer server;
     private static String serverUrl;
 
     @BeforeAll
     static void startServer() {
-        server = new UndertowTestServer(TestConfigs.cookieConfig());
+        server = new CookieTestServer(TestConfigs.cookieConfig());
         serverUrl = server.baseUrl();
     }
 

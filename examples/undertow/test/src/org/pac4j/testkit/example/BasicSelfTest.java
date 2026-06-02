@@ -5,12 +5,12 @@ import org.pac4j.testkit.BasicScenarios;
 import org.pac4j.testkit.TestConfigs;
 
 class BasicSelfTest {
-    private static UndertowTestServer server;
+    private static BasicAuthTestServer server;
     private static String serverUrl;
 
     @BeforeAll
     static void startServer() {
-        server = new UndertowTestServer(TestConfigs.basicConfig());
+        server = new BasicAuthTestServer(TestConfigs.basicConfig());
         serverUrl = server.baseUrl();
     }
 

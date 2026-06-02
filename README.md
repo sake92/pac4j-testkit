@@ -20,16 +20,16 @@ Add the dependency to your build:
 
 ### 1. Implement the mandated endpoints
 
-Your framework MUST expose these exact paths:
+Expose the endpoints relevant to the auth mechanisms you are testing:
 
-| Path | Method | Purpose |
-|------|--------|---------|
-| `/protected` | GET | Any valid auth -> 200 |
-| `/protected/admin` | GET | Admin role -> 200, user -> 403 |
-| `/login` | GET | Form login page (HTML) |
-| `/login` | POST | Form submit (username+password) |
-| `/callback` | GET | OAuth callback |
-| `/logout` | POST | Session invalidation |
+| Path | Method | Purpose | Required For |
+|------|--------|---------|--------------|
+| `/protected` | GET | Any valid auth -> 200 | All mechanisms |
+| `/protected/admin` | GET | Admin role -> 200, user -> 403 | JWT, Basic, Form, Cookie |
+| `/login` | GET | Form login page (HTML) | Form, Cookie |
+| `/login` | POST | Form submit (username+password) | Form, Cookie |
+| `/callback` | GET | OAuth callback | OAuth |
+| `/logout` | POST | Session invalidation | Cookie |
 
 ### 2. Wire up your test
 

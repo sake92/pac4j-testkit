@@ -7,7 +7,7 @@ import org.pac4j.testkit.TestConfigs;
 
 class OAuthSelfTest {
     private static MockOAuth2Server mockServer;
-    private static UndertowTestServer undertowServer;
+    private static OAuthTestServer undertowServer;
     private static String serverUrl;
 
     @BeforeAll
@@ -16,7 +16,7 @@ class OAuthSelfTest {
         mockServer.start();
         String mockServerUrl = mockServer.baseUrl().toString();
 
-        undertowServer = new UndertowTestServer(TestConfigs.oauthConfig(mockServerUrl));
+        undertowServer = new OAuthTestServer(TestConfigs.oauthConfig(mockServerUrl));
         serverUrl = undertowServer.baseUrl();
     }
 

@@ -5,12 +5,12 @@ import org.pac4j.testkit.ApiKeyScenarios;
 import org.pac4j.testkit.TestConfigs;
 
 class ApiKeySelfTest {
-    private static UndertowTestServer server;
+    private static ApiKeyTestServer server;
     private static String serverUrl;
 
     @BeforeAll
     static void startServer() {
-        server = new UndertowTestServer(TestConfigs.directConfig());
+        server = new ApiKeyTestServer(TestConfigs.directConfig());
         serverUrl = server.baseUrl();
     }
 

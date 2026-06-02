@@ -5,12 +5,12 @@ import org.pac4j.testkit.JwtScenarios;
 import org.pac4j.testkit.TestConfigs;
 
 class JwtSelfTest {
-    private static UndertowTestServer server;
+    private static JwtTestServer server;
     private static String serverUrl;
 
     @BeforeAll
     static void startServer() {
-        server = new UndertowTestServer(TestConfigs.jwtConfig());
+        server = new JwtTestServer(TestConfigs.jwtConfig());
         serverUrl = server.baseUrl();
     }
 
