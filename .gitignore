@@ -12,5 +12,7 @@ target/
 .scala-build/
 
 
+.worktrees/
+
 .deder/
 
