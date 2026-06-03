@@ -45,7 +45,7 @@ The testkit is **framework-agnostic by inversion of control**:
 - `TestConfigs` — factory for pac4j `Config` objects (one per auth mechanism)
 - `TestConstants` — endpoint paths, credentials, role constants
 - `TestTokens` — JWT token factory (shares key with `TestConfigs.jwtConfig()`)
-- `JwtScenarios`, `FormScenarios`, `BasicScenarios`, `ApiKeyScenarios`, `CookieScenarios`, `OAuthScenarios` — scenario runner classes (all have private constructors, static methods)
+- `JwtScenarios`, `FormScenarios`, `BasicAuthScenarios`, `ApiKeyScenarios`, `OidcScenarios` — scenario runner classes (all have private constructors, static methods)
 
 `TestHttpClient` and `HttpResponse` are **package-private** — internal implementation, not part of the exported API.
 
@@ -54,10 +54,10 @@ The testkit is **framework-agnostic by inversion of control**:
 | Path | Method | Required for |
 |---|---|---|
 | `/protected` | GET | All mechanisms |
-| `/protected/admin` | GET | JWT, Basic, Form, Cookie |
-| `/login` | GET, POST | Form, Cookie |
-| `/callback` | GET | OAuth |
-| `/logout` | POST | Cookie |
+| `/protected/admin` | GET | JWT, BasicAuth, Form |
+| `/login` | GET, POST | Form |
+| `/callback` | GET | Oidc |
+| `/logout` | POST | Form |
 
 ## Tests
 

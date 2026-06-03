@@ -14,9 +14,9 @@ import static org.pac4j.testkit.TestConstants.*;
  * Requires mock-oauth2-server running. The consumer starts it before tests,
  * passes its URL, and stops it after.
  */
-public final class OAuthScenarios {
+public final class OidcScenarios {
 
-    private OAuthScenarios() {}
+    private OidcScenarios() {}
 
     /**
      * Full authorization code flow:

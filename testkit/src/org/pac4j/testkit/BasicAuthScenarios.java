@@ -6,8 +6,8 @@ import java.util.Map;
 
 import static org.pac4j.testkit.TestConstants.*;
 
-public final class BasicScenarios {
-    private BasicScenarios() {}
+public final class BasicAuthScenarios {
+    private BasicAuthScenarios() {}
 
     public static void runHappyPath(String serverUrl) throws IOException {
         var http = new TestHttpClient();

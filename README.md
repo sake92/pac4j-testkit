@@ -25,10 +25,10 @@ Expose the endpoints relevant to the auth mechanisms you are testing:
 | Path | Method | Purpose | Required For |
 |------|--------|---------|--------------|
 | `/protected` | GET | Any valid auth -> 200 | All mechanisms |
-| `/protected/admin` | GET | Admin role -> 200, user -> 403 | JWT, Basic, Form |
+| `/protected/admin` | GET | Admin role -> 200, user -> 403 | JWT, BasicAuth, Form |
 | `/login` | GET | Form login page (HTML) | Form |
 | `/login` | POST | Form submit (username+password) | Form |
-| `/callback` | GET | OAuth callback | OAuth |
+| `/callback` | GET | OIDC callback | Oidc |
 | `/logout` | POST | Session invalidation | Form |
 
 ### 2. Wire up your test
@@ -68,8 +68,8 @@ The testkit scenarios throw `AssertionError` on failure with descriptive message
 |-----------|-----------|---------------|
 | JWT (Bearer token) | 6 | [docs/jwt.md](docs/jwt.md) |
 | Form login | 4 | [docs/form.md](docs/form.md) |
-| OAuth2/OIDC | 2 | [docs/oauth.md](docs/oauth.md) |
-| HTTP Basic | 3 | [docs/basic.md](docs/basic.md) |
+| OIDC (authorization code) | 2 | [docs/oidc.md](docs/oidc.md) |
+| HTTP Basic Auth | 3 | [docs/basic-auth.md](docs/basic-auth.md) |
 | API Key | 3 | [docs/apikey.md](docs/apikey.md) |
 
 ## Reference Implementation

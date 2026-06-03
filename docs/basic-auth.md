@@ -18,4 +18,4 @@
 2. Assert: 401
 
 ## Config
-Use `TestConfigs.basicConfig()`.
+Use `TestConfigs.basicAuthConfig()`.

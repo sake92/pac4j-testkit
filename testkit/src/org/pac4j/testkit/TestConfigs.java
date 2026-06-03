@@ -43,7 +43,7 @@ public final class TestConfigs {
     }
 
     /** HTTP Basic authentication. */
-    public static Config basicConfig() {
+    public static Config basicAuthConfig() {
         var authenticator = new SimpleTestUsernamePasswordAuthenticator();
         var client = new org.pac4j.http.client.indirect.IndirectBasicAuthClient(authenticator);
         client.setName("IndirectBasicAuthClient");
@@ -66,7 +66,7 @@ public final class TestConfigs {
      * OAuth2/OIDC authorization code flow via mock-oauth2-server.
      * @param mockOAuthServerUrl base URL of the running mock-oauth2-server (e.g. http://localhost:12345)
      */
-    public static Config oauthConfig(String mockOAuthServerUrl) {
+    public static Config oidcConfig(String mockOAuthServerUrl) {
         var oidcConfig = new OidcConfiguration();
         oidcConfig.setClientId("test-client-id");
         oidcConfig.setSecret("test-client-secret");

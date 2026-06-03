@@ -14,12 +14,12 @@ import org.pac4j.undertow.handler.CallbackHandler;
 import org.pac4j.undertow.handler.SecurityHandler;
 import org.pac4j.undertow.profile.UndertowProfileManager;
 
-public class OAuthTestServer implements AutoCloseable {
+public class OidcTestServer implements AutoCloseable {
 
     private final Undertow server;
     private final int port;
 
-    public OAuthTestServer(Config config) {
+    public OidcTestServer(Config config) {
         FrameworkAdapter.INSTANCE.applyDefaultSettingsIfUndefined(config);
         config.setProfileManagerFactory(UndertowProfileManager::new);
 

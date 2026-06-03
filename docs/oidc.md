@@ -26,4 +26,4 @@ String mockUrl = mockServer.wellKnownUrl("default").toString()
 2. Assert: 302 redirect to IdP authorize endpoint
 
 ## Config
-Use `TestConfigs.oauthConfig(mockOAuthServerUrl)`. Client ID: `test-client-id`, secret: `test-client-secret`.
+Use `TestConfigs.oidcConfig(mockOAuthServerUrl)`. Client ID: `test-client-id`, secret: `test-client-secret`.
