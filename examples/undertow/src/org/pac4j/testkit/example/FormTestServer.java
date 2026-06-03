@@ -10,6 +10,7 @@ import io.undertow.util.StatusCodes;
 import java.net.InetSocketAddress;
 import org.pac4j.core.adapter.FrameworkAdapter;
 import org.pac4j.core.config.Config;
+import org.pac4j.undertow.handler.LogoutHandler;
 import org.pac4j.undertow.handler.SecurityHandler;
 import org.pac4j.undertow.profile.UndertowProfileManager;
 
@@ -35,6 +36,7 @@ public class FormTestServer implements AutoCloseable {
         pathHandler.addExactPath("/login", FormLoginHandler.create(config));
         pathHandler.addExactPath("/protected", SecurityHandler.build(okHandler, config));
         pathHandler.addExactPath("/protected/admin", SecurityHandler.build(adminOkHandler, config, null, "admin"));
+        pathHandler.addExactPath("/logout", new LogoutHandler(config, "/"));
 
         var sessionManager = new InMemorySessionManager("SessionManager");
         var sessionConfig = new SessionCookieConfig();

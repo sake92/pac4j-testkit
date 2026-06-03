@@ -22,4 +22,5 @@ class FormSelfTest {
     @Test void happyPath() throws Exception { FormScenarios.runHappyPath(serverUrl); }
     @Test void badCredentials() throws Exception { FormScenarios.runBadCredentials(serverUrl); }
     @Test void redirectWhenUnauthenticated() throws Exception { FormScenarios.runRedirectWhenUnauthenticated(serverUrl); }
+    @Test void logout() throws Exception { FormScenarios.runLogout(serverUrl); }
 }

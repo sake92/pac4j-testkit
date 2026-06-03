@@ -62,24 +62,6 @@ public final class TestConfigs {
         return new Config(clients);
     }
 
-    /** Cookie-based session backed by JWT. Uses the same RSA key as jwtConfig(). */
-    public static Config cookieConfig() {
-        var signatureConfig = new RSASignatureConfiguration();
-        signatureConfig.setPublicKey((RSAPublicKey) TestTokens.keyPair().getPublic());
-        var jwtAuthenticator = new JwtAuthenticator(signatureConfig);
-        var headerClient = new HeaderClient("Authorization", "Bearer ", jwtAuthenticator);
-        headerClient.setName("HeaderClient");
-
-        var formAuthenticator = new SimpleTestUsernamePasswordAuthenticator();
-        var formClient = new FormClient(TestConstants.LOGIN_PATH, formAuthenticator);
-        formClient.setName("FormClient");
-
-        var clients = new Clients(TestConstants.CALLBACK_PATH, headerClient, formClient);
-        var config = new Config(clients);
-        config.addAuthorizer("admin", new RequireAnyRoleAuthorizer(TestConstants.ROLE_ADMIN));
-        return config;
-    }
-
     /**
      * OAuth2/OIDC authorization code flow via mock-oauth2-server.
      * @param mockOAuthServerUrl base URL of the running mock-oauth2-server (e.g. http://localhost:12345)
