@@ -41,6 +41,14 @@ class TestHttpClient {
         return call(followClient, req.build());
     }
 
+    HttpResponse post(String url, Map<String, String> headers, Map<String, String> formParams) throws IOException {
+        var formBody = new FormBody.Builder();
+        formParams.forEach(formBody::add);
+        var reqBuilder = new Request.Builder().url(url).post(formBody.build());
+        headers.forEach(reqBuilder::addHeader);
+        return call(noFollowClient, reqBuilder.build());
+    }
+
     HttpResponse postFollowRedirects(String url, Map<String, String> formParams) throws IOException {
         var followClient = noFollowClient.newBuilder().followRedirects(true).followSslRedirects(true).build();
         var formBody = new FormBody.Builder();
