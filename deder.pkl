@@ -42,6 +42,7 @@ local const testkit: JavaModule = new {
 local const undertowExample: JavaModule = new {
   id = "undertow-example"
   root = "examples/undertow"
+  publish = false
   moduleDeps { testkit }
   deps {
     "org.pac4j:undertow-pac4j:6.0.0"
@@ -52,6 +53,7 @@ local const undertowExample: JavaModule = new {
 local const undertowExampleTest: JavaTestModule = new {
   id = "undertow-example-test"
   root = "examples/undertow/test"
+  publish = false
   moduleDeps { undertowExample }
   deps {
     "com.github.sbt.junit:jupiter-interface:0.16.0"
