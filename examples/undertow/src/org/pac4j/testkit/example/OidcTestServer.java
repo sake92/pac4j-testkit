@@ -11,6 +11,7 @@ import java.net.InetSocketAddress;
 import org.pac4j.core.adapter.FrameworkAdapter;
 import org.pac4j.core.config.Config;
 import org.pac4j.undertow.handler.CallbackHandler;
+import org.pac4j.undertow.handler.LogoutHandler;
 import org.pac4j.undertow.handler.SecurityHandler;
 import org.pac4j.undertow.profile.UndertowProfileManager;
 
@@ -31,6 +32,7 @@ public class OidcTestServer implements AutoCloseable {
         var pathHandler = new PathHandler();
         pathHandler.addExactPath("/protected", SecurityHandler.build(okHandler, config));
         pathHandler.addExactPath("/callback", CallbackHandler.build(config, null));
+        pathHandler.addExactPath("/logout", new LogoutHandler(config, "/"));
 
         var sessionManager = new InMemorySessionManager("SessionManager");
         var sessionConfig = new SessionCookieConfig();
