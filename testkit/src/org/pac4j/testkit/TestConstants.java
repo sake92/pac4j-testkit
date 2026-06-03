@@ -8,9 +8,9 @@ public final class TestConstants {
     public static final String LOGIN_PATH = "/login";
     public static final String CALLBACK_PATH = "/callback";
     public static final String LOGOUT_PATH = "/logout";
-    public static final String OTHER_PATH = "/other";
+    public static final String UNPROTECTED_PATH = "/other";
     public static final String LOGOUT_CALLBACK_PATH = "/logout/callback";
-    public static final String POST_LOGOUT_REDIRECT_URL = "/";
+    public static final String POST_LOGOUT_REDIRECT_PATH = "/";
 
     public static final String USERNAME = "testuser";
     public static final String PASSWORD = "testpass";

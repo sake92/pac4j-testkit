@@ -21,9 +21,9 @@
 Add two new constants and one new test path:
 
 ```java
-public static final String OTHER_PATH = "/other";
+public static final String UNPROTECTED_PATH = "/other";
 public static final String LOGOUT_CALLBACK_PATH = "/logout/callback";
-public static final String POST_LOGOUT_REDIRECT_URL = "/";
+public static final String POST_LOGOUT_REDIRECT_PATH = "/";
 ```
 
 Full file after edit (showing only the constants section):
@@ -39,9 +39,9 @@ public final class TestConstants {
     public static final String LOGIN_PATH = "/login";
     public static final String CALLBACK_PATH = "/callback";
     public static final String LOGOUT_PATH = "/logout";
-    public static final String OTHER_PATH = "/other";
+    public static final String UNPROTECTED_PATH = "/other";
     public static final String LOGOUT_CALLBACK_PATH = "/logout/callback";
-    public static final String POST_LOGOUT_REDIRECT_URL = "/";
+    public static final String POST_LOGOUT_REDIRECT_PATH = "/";
 
     public static final String USERNAME = "testuser";
     public static final String PASSWORD = "testpass";
@@ -174,7 +174,7 @@ public static Config pathMatcherConfig() {
     client.setName("HeaderClient");
     var clients = new Clients(TestConstants.CALLBACK_PATH, client);
     var config = new Config(clients);
-    config.addMatcher("excludedPath", new PathMatcher().excludePath(TestConstants.OTHER_PATH));
+    config.addMatcher("excludedPath", new PathMatcher().excludePath(TestConstants.UNPROTECTED_PATH));
     return config;
 }
 ```
@@ -329,17 +329,17 @@ public static void runLogoutWithCustomRedirect(String serverUrl) throws IOExcept
     assert logoutResp.statusCode() == 302 || logoutResp.statusCode() == 303
             : "POST /logout: expected redirect, got " + logoutResp;
     var location = logoutResp.headers().get("Location");
-    assert location != null && location.equals(POST_LOGOUT_REDIRECT_URL)
-            : "POST /logout redirect should go to configured " + POST_LOGOUT_REDIRECT_URL + ", got: " + location;
+    assert location != null && location.equals(POST_LOGOUT_REDIRECT_PATH)
+            : "POST /logout redirect should go to configured " + POST_LOGOUT_REDIRECT_PATH + ", got: " + location;
     var afterLogoutResp = http.get(serverUrl + PROTECTED_PATH, Map.of());
     assert afterLogoutResp.statusCode() == 302
             : "GET /protected after logout: expected 302 redirect to login, got " + afterLogoutResp;
 }
 ```
 
-- [ ] **Step 3: Add import for POST_LOGOUT_REDIRECT_URL**
+- [ ] **Step 3: Add import for POST_LOGOUT_REDIRECT_PATH**
 
-The static import `import static org.pac4j.testkit.TestConstants.*;` already covers `POST_LOGOUT_REDIRECT_URL` — verify this compiles.
+The static import `import static org.pac4j.testkit.TestConstants.*;` already covers `POST_LOGOUT_REDIRECT_PATH` — verify this compiles.
 
 - [ ] **Step 4: Compile**
 
@@ -640,7 +640,7 @@ public final class AuthorizerScenarios {
     /** GET /other with no auth -> 200 (path excluded from security) */
     public static void runPathMatcherOtherPublic(String serverUrl) throws IOException {
         var http = new TestHttpClient();
-        var resp = http.get(serverUrl + OTHER_PATH, Map.of());
+        var resp = http.get(serverUrl + UNPROTECTED_PATH, Map.of());
         assert resp.statusCode() == 200
                 : "pathMatcher /other: expected 200 (public), got " + resp;
     }
