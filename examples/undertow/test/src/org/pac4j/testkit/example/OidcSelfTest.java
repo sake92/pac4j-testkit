@@ -33,4 +33,8 @@ class OidcSelfTest {
     @Test void authorizationCodeFlow() throws Exception {
         OidcScenarios.runAuthorizationCodeFlow(serverUrl, mockServer);
     }
+
+    @Test void callbackError() throws Exception {
+        OidcScenarios.runCallbackError(serverUrl);
+    }
 }
