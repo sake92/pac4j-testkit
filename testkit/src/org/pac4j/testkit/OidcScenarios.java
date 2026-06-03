@@ -36,6 +36,31 @@ public final class OidcScenarios {
     }
 
     /**
+     * RP-initiated logout:
+     * 1. Authenticate via OAuth2 flow
+     * 2. POST /logout -> framework handles logout (expects redirect)
+     * 3. After logout, GET /protected should redirect to authorize (session cleared)
+     */
+    public static void runLogout(String serverUrl, MockOAuth2Server mockServer) throws IOException {
+        var http = new TestHttpClient();
+        mockServer.enqueueCallback(
+                new DefaultOAuth2TokenCallback("default", TestConstants.USERNAME, "test-client-id",
+                        List.of("test-client-id"), Map.of("roles", TestConstants.ROLE_USER), 3600L));
+
+        var authResp = http.getFollowRedirects(serverUrl + PROTECTED_PATH, Map.of());
+        assert authResp.statusCode() == 200
+                : "OIDC logout: auth flow should succeed, got " + authResp;
+
+        var logoutResp = http.post(serverUrl + LOGOUT_PATH, Map.of());
+        assert logoutResp.statusCode() == 302 || logoutResp.statusCode() == 303
+                : "POST /logout OIDC: expected redirect, got " + logoutResp;
+
+        var afterLogoutResp = http.get(serverUrl + PROTECTED_PATH, Map.of());
+        assert afterLogoutResp.statusCode() == 302
+                : "GET /protected after OIDC logout: expected 302 redirect to IdP, got " + afterLogoutResp;
+    }
+
+    /**
      * Verify unauthenticated access redirects to the IdP's authorize endpoint.
      */
     public static void runUnauthenticatedRedirect(String serverUrl, String mockOAuthServerUrl) throws IOException {
@@ -46,5 +71,18 @@ public final class OidcScenarios {
         var location = resp.headers().get("Location");
         assert location != null && location.contains(mockOAuthServerUrl) && location.contains("authorize")
                 : "GET /protected OAuth redirect should go to IdP authorize endpoint, got: " + location;
+    }
+
+    /**
+     * Verify that OAuth callback errors are handled gracefully (not 200).
+     * GET /callback?error=access_denied&error_description=user+denied
+     */
+    public static void runCallbackError(String serverUrl) throws IOException {
+        var http = new TestHttpClient();
+        var resp = http.get(serverUrl + CALLBACK_PATH + "?error=access_denied&error_description=user+denied", Map.of());
+        assert resp.statusCode() != 200
+                : "OAuth callback error: expected non-200 status, got " + resp;
+        assert resp.statusCode() == 302 || resp.statusCode() == 403
+                : "OAuth callback error: expected 302 or 403, got " + resp;
     }
 }
