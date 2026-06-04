@@ -1,14 +1,16 @@
 amends "https://sake92.github.io/deder/config/v0.14.1/DederProject.pkl"
 
+local const pac4jVersion = "6.5.3"
+
 local const testkit: JavaModule = new {
   id = "pac4j-testkit"
   root = "testkit"
   deps {
-    "org.pac4j:pac4j-core:6.1.0"
-    "org.pac4j:pac4j-http:6.1.0"
-    "org.pac4j:pac4j-jwt:6.1.0"
-    "org.pac4j:pac4j-oidc:6.1.0"
-    "org.pac4j:pac4j-oauth:6.1.0"
+    "org.pac4j:pac4j-core:\(pac4jVersion)"
+    "org.pac4j:pac4j-http:\(pac4jVersion)"
+    "org.pac4j:pac4j-jwt:\(pac4jVersion)"
+    "org.pac4j:pac4j-oidc:\(pac4jVersion)"
+    "org.pac4j:pac4j-oauth:\(pac4jVersion)"
     "com.squareup.okhttp3:okhttp:5.2.1"
     "no.nav.security:mock-oauth2-server:4.0.0"
   }
