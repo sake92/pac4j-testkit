@@ -25,11 +25,11 @@ Expose the endpoints relevant to the auth mechanisms you are testing:
 | Path | Method | Purpose | Required For |
 |------|--------|---------|--------------|
 | `/protected` | GET | Any valid auth -> 200 | All mechanisms |
-| `/protected/admin` | GET | Admin role -> 200, user -> 403 | JWT, BasicAuth, Form |
+| `/protected/admin` | GET | Admin role -> 200, user -> 403 | JWT, Form |
 | `/login` | GET | Form login page (HTML) | Form |
 | `/login` | POST | Form submit (username+password) | Form |
 | `/callback` | GET | OIDC callback | Oidc |
-| `/logout` | POST | Session invalidation | Form |
+| `/logout` | POST | Session invalidation | Form, Oidc |
 
 ### 2. Wire up your test
 
@@ -67,10 +67,29 @@ The testkit scenarios throw `AssertionError` on failure with descriptive message
 | Mechanism | Scenarios | Documentation |
 |-----------|-----------|---------------|
 | JWT (Bearer token) | 6 | [docs/jwt.md](docs/jwt.md) |
-| Form login | 4 | [docs/form.md](docs/form.md) |
-| OIDC (authorization code) | 2 | [docs/oidc.md](docs/oidc.md) |
+| Form login | 6 | [docs/form.md](docs/form.md) |
+| OIDC (authorization code) | 4 | [docs/oidc.md](docs/oidc.md) |
 | HTTP Basic Auth | 3 | [docs/basic-auth.md](docs/basic-auth.md) |
 | API Key | 3 | [docs/apikey.md](docs/apikey.md) |
+| Client chaining (JWT + API Key) | 6 | [docs/client-chaining.md](docs/client-chaining.md) |
+| Authorizers (roles, method, path) | 6 | [docs/authorizers.md](docs/authorizers.md) |
+| Session management | 2 | [docs/sessions.md](docs/sessions.md) |
+
+## Additional Notes
+
+**OIDC testing** requires the `MockOAuth2Server` dependency:
+
+```
+<dependency>
+    <groupId>no.nav.security</groupId>
+    <artifactId>mock-oauth2-server</artifactId>
+    <version>4.0.0</version>
+    <scope>test</scope>
+</dependency>
+```
+
+**TestTokens** provides pre-built JWT tokens for all admin/user/expired/garbage scenarios.  
+**TestConstants** defines all endpoint paths, credentials, and role constants — use these to wire your mandated endpoints.
 
 ## Reference Implementation
 
