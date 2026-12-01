@@ -2,7 +2,7 @@
 
 ## Build System: Deder
 
-This project uses **[deder](https://github.com/sake92/deder)** (v0.14.1), a Pkl-based JVM build tool with a client-server architecture. There is **no `build.sbt`, `pom.xml`, or `build.gradle`**. All build config lives in `deder.pkl`.
+This project uses **[deder](https://github.com/sake92/deder)** (early-access), a Pkl-based JVM build tool with a client-server architecture. There is **no `build.sbt`, `pom.xml`, or `build.gradle`**. All build config lives in `deder.pkl`.
 
 **Prerequisites:** Java 21 (Temurin), deder CLI (`brew install sake92/tap/deder`).
 

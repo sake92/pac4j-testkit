@@ -1,4 +1,4 @@
-amends "https://sake92.github.io/deder/config/v0.14.1/DederProject.pkl"
+amends "https://sake92.github.io/deder/config/early-access/DederProject.pkl"
 
 local const pac4jVersion = "6.5.3"
 
