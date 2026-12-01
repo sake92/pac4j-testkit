@@ -19,6 +19,11 @@ public class JwtTestServer implements AutoCloseable {
     private final int port;
 
     public JwtTestServer(Config config) {
+        this(config, null);
+    }
+
+    /** @param protectedAuthorizers pac4j authorizer names for /protected, or null for none */
+    public JwtTestServer(Config config, String protectedAuthorizers) {
         FrameworkAdapter.INSTANCE.applyDefaultSettingsIfUndefined(config);
         config.setProfileManagerFactory(UndertowProfileManager::new);
 
@@ -32,7 +37,7 @@ public class JwtTestServer implements AutoCloseable {
         };
 
         var pathHandler = new PathHandler();
-        pathHandler.addExactPath("/protected", SecurityHandler.build(okHandler, config));
+        pathHandler.addExactPath("/protected", SecurityHandler.build(okHandler, config, null, protectedAuthorizers));
         pathHandler.addExactPath("/protected/admin", SecurityHandler.build(adminOkHandler, config, null, "admin"));
 
         var sessionManager = new InMemorySessionManager("SessionManager");

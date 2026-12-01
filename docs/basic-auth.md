@@ -18,4 +18,4 @@
 2. Assert: 401
 
 ## Config
-Use `TestConfigs.basicAuthConfig()`.
+Use `TestConfigs.basicAuthConfig()` (a `DirectBasicAuthClient`). Test users: `testuser`/`testpass` (ROLE_USER) and `admin`/`adminpass` (ROLE_ADMIN).

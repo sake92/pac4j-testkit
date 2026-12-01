@@ -2,7 +2,7 @@
 
 Framework-agnostic testkit for [pac4j](https://github.com/pac4j/pac4j) security library integrations.
 
-Zero test-framework dependency — uses plain Java `assert`.
+Zero test-framework dependency — failed checks throw `AssertionError`, regardless of the JVM `-ea` flag.
 
 ## Quick Start
 
@@ -89,7 +89,8 @@ The testkit scenarios throw `AssertionError` on failure with descriptive message
 ```
 
 **TestTokens** provides pre-built JWT tokens for all admin/user/expired/garbage scenarios.  
-**TestConstants** defines all endpoint paths, credentials, and role constants — use these to wire your mandated endpoints.
+**TestConstants** defines all endpoint paths, credentials, and role constants — use these to wire your mandated endpoints.  
+**TestAuthenticators** provides pac4j authenticators that accept exactly the test credentials, for when you build your own `Config`.
 
 ## Reference Implementation
 

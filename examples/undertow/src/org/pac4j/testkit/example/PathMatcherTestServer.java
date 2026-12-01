@@ -28,8 +28,7 @@ public class PathMatcherTestServer implements AutoCloseable {
         };
 
         var pathHandler = new PathHandler();
-        pathHandler.addExactPath("/protected", SecurityHandler.build(okHandler, config));
-        pathHandler.addExactPath("/other", okHandler);
+        pathHandler.addPrefixPath("/", SecurityHandler.build(okHandler, config, null, null, "excludedPath"));
 
         var sessionManager = new InMemorySessionManager("SessionManager");
         var sessionConfig = new SessionCookieConfig();

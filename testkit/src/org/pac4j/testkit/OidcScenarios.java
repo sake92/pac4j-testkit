@@ -26,13 +26,12 @@ public final class OidcScenarios {
     public static void runAuthorizationCodeFlow(String serverUrl, MockOAuth2Server mockServer) throws IOException {
         var http = new TestHttpClient();
         mockServer.enqueueCallback(
-                new DefaultOAuth2TokenCallback("default", TestConstants.USERNAME, "test-client-id",
+                new DefaultOAuth2TokenCallback("default", TestConstants.USERNAME, "JWT",
                         List.of("test-client-id"), Map.of("roles", TestConstants.ROLE_USER), 3600L));
 
         // GET /protected should initiate OAuth flow and eventually return 200
         var resp = http.getFollowRedirects(serverUrl + PROTECTED_PATH, Map.of());
-        assert resp.statusCode() == 200
-                : "OAuth2 auth code flow: expected 200 after full flow, got " + resp;
+        Check.that(resp.statusCode() == 200, "OAuth2 auth code flow: expected 200 after full flow, got " + resp);
     }
 
     /**
@@ -44,20 +43,17 @@ public final class OidcScenarios {
     public static void runLogout(String serverUrl, MockOAuth2Server mockServer) throws IOException {
         var http = new TestHttpClient();
         mockServer.enqueueCallback(
-                new DefaultOAuth2TokenCallback("default", TestConstants.USERNAME, "test-client-id",
+                new DefaultOAuth2TokenCallback("default", TestConstants.USERNAME, "JWT",
                         List.of("test-client-id"), Map.of("roles", TestConstants.ROLE_USER), 3600L));
 
         var authResp = http.getFollowRedirects(serverUrl + PROTECTED_PATH, Map.of());
-        assert authResp.statusCode() == 200
-                : "OIDC logout: auth flow should succeed, got " + authResp;
+        Check.that(authResp.statusCode() == 200, "OIDC logout: auth flow should succeed, got " + authResp);
 
         var logoutResp = http.post(serverUrl + LOGOUT_PATH, Map.of());
-        assert logoutResp.statusCode() == 302 || logoutResp.statusCode() == 303
-                : "POST /logout OIDC: expected redirect, got " + logoutResp;
+        Check.that(Check.isRedirect(logoutResp), "POST /logout OIDC: expected redirect, got " + logoutResp);
 
         var afterLogoutResp = http.get(serverUrl + PROTECTED_PATH, Map.of());
-        assert afterLogoutResp.statusCode() == 302
-                : "GET /protected after OIDC logout: expected 302 redirect to IdP, got " + afterLogoutResp;
+        Check.that(afterLogoutResp.statusCode() == 302, "GET /protected after OIDC logout: expected 302 redirect to IdP, got " + afterLogoutResp);
     }
 
     /**
@@ -66,11 +62,9 @@ public final class OidcScenarios {
     public static void runUnauthenticatedRedirect(String serverUrl, String mockOAuthServerUrl) throws IOException {
         var http = new TestHttpClient();
         var resp = http.get(serverUrl + PROTECTED_PATH, Map.of());
-        assert resp.statusCode() == 302
-                : "GET /protected OAuth: expected 302 redirect to IdP, got " + resp;
+        Check.that(resp.statusCode() == 302, "GET /protected OAuth: expected 302 redirect to IdP, got " + resp);
         var location = resp.headers().get("Location");
-        assert location != null && location.contains(mockOAuthServerUrl) && location.contains("authorize")
-                : "GET /protected OAuth redirect should go to IdP authorize endpoint, got: " + location;
+        Check.that(location != null && location.contains(mockOAuthServerUrl) && location.contains("authorize"), "GET /protected OAuth redirect should go to IdP authorize endpoint, got: " + location);
     }
 
     /**
@@ -80,9 +74,7 @@ public final class OidcScenarios {
     public static void runCallbackError(String serverUrl) throws IOException {
         var http = new TestHttpClient();
         var resp = http.get(serverUrl + CALLBACK_PATH + "?error=access_denied&error_description=user+denied", Map.of());
-        assert resp.statusCode() != 200
-                : "OAuth callback error: expected non-200 status, got " + resp;
-        assert resp.statusCode() == 302 || resp.statusCode() == 403
-                : "OAuth callback error: expected 302 or 403, got " + resp;
+        Check.that(resp.statusCode() != 200, "OAuth callback error: expected non-200 status, got " + resp);
+        Check.that(resp.statusCode() == 302 || resp.statusCode() == 403, "OAuth callback error: expected 302 or 403, got " + resp);
     }
 }

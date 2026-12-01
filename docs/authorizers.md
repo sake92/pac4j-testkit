@@ -5,7 +5,7 @@ Three sub-categories: RequireAllRoles authorizer, HTTP Method Matcher, and Path 
 ## RequireAllRoles
 
 **Required Endpoints:** `GET /protected`  
-**Config:** `TestConfigs.allRolesAuthorizerConfig()`
+**Config:** `TestConfigs.allRolesAuthorizerConfig()` — secure `/protected` with the `userAndAdmin` authorizer
 
 ### runRequireAllRolesAccessGranted(serverUrl)
 1. `GET /protected` with dual-role JWT (ROLE_USER + ROLE_ADMIN)
@@ -20,22 +20,28 @@ Three sub-categories: RequireAllRoles authorizer, HTTP Method Matcher, and Path 
 ## Method Matcher
 
 **Required Endpoints:** `GET /protected`, `POST /protected`  
-**Config:** `TestConfigs.methodMatcherConfig()` — allows GET, denies POST
+**Config:** `TestConfigs.methodMatcherConfig()` — secure `/protected` with the `getOnly` matcher (matches GET only)
+
+In pac4j a matcher decides which requests the security check runs on. A request that does not match skips the check entirely; it is not denied.
 
 ### runMethodMatcherGetAllowed(serverUrl)
 1. `GET /protected` with valid JWT
 2. Assert: 200
 
-### runMethodMatcherPostDenied(serverUrl)
-1. `POST /protected` with valid JWT
-2. Assert: 403 (POST denied by HttpMethodMatcher)
+### runMethodMatcherGetRequiresAuth(serverUrl)
+1. `GET /protected` with no token
+2. Assert: 401
+
+### runMethodMatcherPostSkipsSecurity(serverUrl)
+1. `POST /protected` with no token
+2. Assert: 200 (POST does not match, so security is skipped)
 
 ---
 
 ## Path Matcher
 
 **Required Endpoints:** `GET /protected`, `GET /other`  
-**Config:** `TestConfigs.pathMatcherConfig()` — excludes `/other` from security
+**Config:** `TestConfigs.pathMatcherConfig()` — apply the `excludedPath` matcher to a security check covering both paths; it excludes `/other`
 
 ### runPathMatcherProtected(serverUrl)
 1. `GET /protected` with valid JWT

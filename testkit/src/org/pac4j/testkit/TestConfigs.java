@@ -5,13 +5,12 @@ import org.pac4j.core.authorization.authorizer.RequireAnyRoleAuthorizer;
 import org.pac4j.core.client.Clients;
 import org.pac4j.core.config.Config;
 import org.pac4j.core.context.HttpConstants;
+import org.pac4j.core.http.url.DefaultUrlResolver;
 import org.pac4j.core.matching.matcher.HttpMethodMatcher;
 import org.pac4j.core.matching.matcher.PathMatcher;
 import org.pac4j.http.client.direct.HeaderClient;
 import org.pac4j.http.client.indirect.FormClient;
-import org.pac4j.http.client.indirect.IndirectBasicAuthClient;
-import org.pac4j.http.credentials.authenticator.test.SimpleTestUsernamePasswordAuthenticator;
-import org.pac4j.http.credentials.authenticator.test.SimpleTestTokenAuthenticator;
+import org.pac4j.http.client.direct.DirectBasicAuthClient;
 import org.pac4j.jwt.config.signature.RSASignatureConfiguration;
 import org.pac4j.jwt.credentials.authenticator.JwtAuthenticator;
 import org.pac4j.oidc.client.OidcClient;
@@ -45,8 +44,7 @@ public final class TestConfigs {
 
     /** Form-based authentication with username/password POST. */
     public static Config formConfig() {
-        var authenticator = new SimpleTestUsernamePasswordAuthenticator();
-        var formClient = new FormClient(TestConstants.LOGIN_PATH, authenticator);
+        var formClient = new FormClient(TestConstants.LOGIN_PATH, TestAuthenticators.usernamePassword());
         formClient.setName("FormClient");
         var clients = new Clients(TestConstants.CALLBACK_PATH, formClient);
         var config = new Config(clients);
@@ -54,11 +52,10 @@ public final class TestConfigs {
         return config;
     }
 
-    /** HTTP Basic authentication. */
+    /** HTTP Basic authentication (direct client: 401 on missing/bad credentials). */
     public static Config basicAuthConfig() {
-        var authenticator = new SimpleTestUsernamePasswordAuthenticator();
-        var client = new IndirectBasicAuthClient(authenticator);
-        client.setName("IndirectBasicAuthClient");
+        var client = new DirectBasicAuthClient(TestAuthenticators.usernamePassword());
+        client.setName("DirectBasicAuthClient");
         var clients = new Clients(TestConstants.CALLBACK_PATH, client);
         var config = new Config(clients);
         config.addAuthorizer("admin", new RequireAnyRoleAuthorizer(TestConstants.ROLE_ADMIN));
@@ -67,9 +64,11 @@ public final class TestConfigs {
 
     /** JWT (Bearer token) AND API Key (X-Api-Key) chained on the same endpoint. JWT tried first. */
     public static Config chainedConfig() {
-        var apiKeyClient = new HeaderClient("X-Api-Key", new SimpleTestTokenAuthenticator());
+        var apiKeyClient = new HeaderClient("X-Api-Key", TestAuthenticators.apiKey());
         apiKeyClient.setName("ApiKeyClient");
         var clients = new Clients(TestConstants.CALLBACK_PATH, createJwtClient(), apiKeyClient);
+        // with several clients and none named on the route, pac4j picks none: make both the default
+        clients.setDefaultSecurityClients("HeaderClient,ApiKeyClient");
         var config = new Config(clients);
         config.addAuthorizer("admin", new RequireAnyRoleAuthorizer(TestConstants.ROLE_ADMIN));
         return config;
@@ -77,8 +76,7 @@ public final class TestConfigs {
 
     /** API key via X-Api-Key header. */
     public static Config directConfig() {
-        var authenticator = new SimpleTestTokenAuthenticator();
-        var client = new HeaderClient("X-Api-Key", authenticator);
+        var client = new HeaderClient("X-Api-Key", TestAuthenticators.apiKey());
         client.setName("ApiKeyClient");
         var clients = new Clients(TestConstants.CALLBACK_PATH, client);
         return new Config(clients);
@@ -93,11 +91,14 @@ public final class TestConfigs {
         return config;
     }
 
-    /** JWT config where /protected allows GET but denies POST via HttpMethodMatcher. */
+    /**
+     * JWT config with a matcher named {@code "getOnly"} that only matches GET.
+     * In pac4j, matchers select which requests the security check runs on, so a POST skips it.
+     */
     public static Config methodMatcherConfig() {
         var clients = new Clients(TestConstants.CALLBACK_PATH, createJwtClient());
         var config = new Config(clients);
-        config.addMatcher("postDenied", new HttpMethodMatcher(HttpConstants.HTTP_METHOD.GET));
+        config.addMatcher("getOnly", new HttpMethodMatcher(HttpConstants.HTTP_METHOD.GET));
         return config;
     }
 
@@ -121,6 +122,8 @@ public final class TestConfigs {
         var oidcClient = new OidcClient(oidcConfig);
         oidcClient.setName("OidcClient");
         var clients = new Clients(TestConstants.CALLBACK_PATH, oidcClient);
+        // the IdP redirects the browser to redirect_uri, so it must be absolute (pac4j completes it from the request)
+        clients.setUrlResolver(new DefaultUrlResolver(true));
         return new Config(clients);
     }
 }

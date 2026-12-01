@@ -23,7 +23,11 @@ class MethodMatcherSelfTest {
         AuthorizerScenarios.runMethodMatcherGetAllowed(serverUrl);
     }
 
-    @Test void postDenied() throws Exception {
-        AuthorizerScenarios.runMethodMatcherPostDenied(serverUrl);
+    @Test void getRequiresAuth() throws Exception {
+        AuthorizerScenarios.runMethodMatcherGetRequiresAuth(serverUrl);
+    }
+
+    @Test void postSkipsSecurity() throws Exception {
+        AuthorizerScenarios.runMethodMatcherPostSkipsSecurity(serverUrl);
     }
 }

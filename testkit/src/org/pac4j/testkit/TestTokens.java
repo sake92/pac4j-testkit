@@ -3,6 +3,7 @@ package org.pac4j.testkit;
 import com.nimbusds.jose.*;
 import com.nimbusds.jose.crypto.RSASSASigner;
 import com.nimbusds.jwt.*;
+import org.pac4j.jwt.profile.JwtGenerator;
 
 import java.security.*;
 import java.security.interfaces.RSAPrivateKey;
@@ -47,7 +48,7 @@ public final class TestTokens {
         var now = new Date();
         var claims = new JWTClaimsSet.Builder()
                 .subject(subject)
-                .claim("roles", roles)
+                .claim(JwtGenerator.INTERNAL_ROLES, roles) // pac4j JwtAuthenticator maps only this claim to roles
                 .issueTime(now)
                 .expirationTime(new Date(now.getTime() + expiryOffsetSeconds * 1000L))
                 .build();

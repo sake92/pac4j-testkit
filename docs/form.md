@@ -11,19 +11,19 @@
 
 ### runHappyPath(serverUrl)
 1. `POST /login` with `username=testuser&password=testpass`
-2. Assert: 302 redirect to /protected
+2. Assert: 302 or 303 redirect to /protected
 3. `GET /protected`
 4. Assert: 200
 
 ### runBadCredentials(serverUrl)
 1. `POST /login` with `username=testuser&password=wrongpassword`
-2. Assert: 302 redirect containing /login and error
+2. Assert: 302 or 303 redirect containing /login and error
 
 ### runRedirectAfterLoginToRequestedUrl(serverUrl)
 1. `GET /protected/admin` with no session
 2. Assert: 302 redirect to /login
 3. `POST /login` with `username=admin&password=adminpass`
-4. Assert: 302 redirect to /protected/admin (preserves originally requested URL)
+4. Assert: 302 or 303 redirect to /protected/admin (preserves originally requested URL)
 5. `GET /protected/admin`
 6. Assert: 200
 

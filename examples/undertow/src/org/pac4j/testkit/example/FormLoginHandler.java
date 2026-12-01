@@ -13,9 +13,11 @@ import io.undertow.util.StatusCodes;
 import org.pac4j.core.config.Config;
 import org.pac4j.core.context.CallContext;
 import org.pac4j.core.credentials.UsernamePasswordCredentials;
+import org.pac4j.core.engine.savedrequest.DefaultSavedRequestHandler;
 import org.pac4j.http.client.indirect.FormClient;
 import org.pac4j.undertow.context.UndertowSessionStore;
 import org.pac4j.undertow.context.UndertowWebContext;
+import org.pac4j.undertow.http.UndertowHttpActionAdapter;
 
 /** Creates the Undertow form login handler (GET returns HTML form, POST validates credentials). */
 final class FormLoginHandler {
@@ -79,9 +81,9 @@ final class FormLoginHandler {
                 var profileManager = config.getProfileManagerFactory().apply(context, sessionStore);
                 profileManager.save(true, profile, false);
 
-                exchange.setStatusCode(StatusCodes.FOUND);
-                exchange.getResponseHeaders().put(Headers.LOCATION, "/protected");
-                exchange.endExchange();
+                // back to the URL saved when security redirected here; /protected if none
+                var action = new DefaultSavedRequestHandler().restore(callContext, "/protected");
+                UndertowHttpActionAdapter.INSTANCE.adapt(action, context);
             } else {
                 redirectToLoginError(exchange);
             }

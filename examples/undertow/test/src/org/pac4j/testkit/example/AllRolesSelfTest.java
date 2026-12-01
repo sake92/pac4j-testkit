@@ -10,7 +10,7 @@ class AllRolesSelfTest {
 
     @BeforeAll
     static void startServer() {
-        server = new JwtTestServer(TestConfigs.allRolesAuthorizerConfig());
+        server = new JwtTestServer(TestConfigs.allRolesAuthorizerConfig(), "userAndAdmin");
         serverUrl = server.baseUrl();
     }
 

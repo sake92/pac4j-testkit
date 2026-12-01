@@ -23,20 +23,16 @@ public final class SessionScenarios {
         // login
         var loginResp = http.post(serverUrl + LOGIN_PATH,
                 Map.of("username", USERNAME, "password", PASSWORD));
-        assert loginResp.statusCode() == 302
-                : "POST /login: expected 302, got " + loginResp;
+        Check.that(Check.isRedirect(loginResp), "POST /login: expected redirect, got " + loginResp);
         // access protected
         var protectedResp = http.get(serverUrl + PROTECTED_PATH, Map.of());
-        assert protectedResp.statusCode() == 200
-                : "GET /protected before logout: expected 200, got " + protectedResp;
+        Check.that(protectedResp.statusCode() == 200, "GET /protected before logout: expected 200, got " + protectedResp);
         // logout
         var logoutResp = http.post(serverUrl + LOGOUT_PATH, Map.of());
-        assert logoutResp.statusCode() == 302 || logoutResp.statusCode() == 303
-                : "POST /logout: expected redirect, got " + logoutResp;
+        Check.that(Check.isRedirect(logoutResp), "POST /logout: expected redirect, got " + logoutResp);
         // protected inaccessible after logout
         var afterLogoutResp = http.get(serverUrl + PROTECTED_PATH, Map.of());
-        assert afterLogoutResp.statusCode() == 302
-                : "GET /protected after logout: expected 302 redirect to login, got " + afterLogoutResp;
+        Check.that(afterLogoutResp.statusCode() == 302, "GET /protected after logout: expected 302 redirect to login, got " + afterLogoutResp);
     }
 
     /**
@@ -50,32 +46,27 @@ public final class SessionScenarios {
         // client1 logs in as testuser
         var login1 = client1.post(serverUrl + LOGIN_PATH,
                 Map.of("username", USERNAME, "password", PASSWORD));
-        assert login1.statusCode() == 302 : "client1 login: expected 302, got " + login1;
+        Check.that(Check.isRedirect(login1), "client1 login: expected redirect, got " + login1);
 
         // client2 logs in as admin
         var login2 = client2.post(serverUrl + LOGIN_PATH,
                 Map.of("username", ADMIN_USERNAME, "password", ADMIN_PASSWORD));
-        assert login2.statusCode() == 302 : "client2 login: expected 302, got " + login2;
+        Check.that(Check.isRedirect(login2), "client2 login: expected redirect, got " + login2);
 
         // both can access protected
-        assert client1.get(serverUrl + PROTECTED_PATH, Map.of()).statusCode() == 200
-                : "client1 access after login: expected 200";
-        assert client2.get(serverUrl + PROTECTED_ADMIN_PATH, Map.of()).statusCode() == 200
-                : "client2 admin access after login: expected 200";
+        Check.that(client1.get(serverUrl + PROTECTED_PATH, Map.of()).statusCode() == 200, "client1 access after login: expected 200");
+        Check.that(client2.get(serverUrl + PROTECTED_ADMIN_PATH, Map.of()).statusCode() == 200, "client2 admin access after login: expected 200");
 
         // logout client1 only
         var logout1 = client1.post(serverUrl + LOGOUT_PATH, Map.of());
-        assert logout1.statusCode() == 302 || logout1.statusCode() == 303
-                : "client1 logout: expected redirect, got " + logout1;
+        Check.that(Check.isRedirect(logout1), "client1 logout: expected redirect, got " + logout1);
 
         // client1 can no longer access
         var afterLogout1 = client1.get(serverUrl + PROTECTED_PATH, Map.of());
-        assert afterLogout1.statusCode() == 302
-                : "client1 after logout: expected 302 redirect, got " + afterLogout1.statusCode();
+        Check.that(afterLogout1.statusCode() == 302, "client1 after logout: expected 302 redirect, got " + afterLogout1.statusCode());
 
         // client2 still can access (session isolation)
         var client2Protected = client2.get(serverUrl + PROTECTED_ADMIN_PATH, Map.of());
-        assert client2Protected.statusCode() == 200
-                : "client2 after client1 logout: expected 200 (session isolation), got " + client2Protected.statusCode();
+        Check.that(client2Protected.statusCode() == 200, "client2 after client1 logout: expected 200 (session isolation), got " + client2Protected.statusCode());
     }
 }

@@ -68,17 +68,28 @@ class TestHttpClient {
         }
     }
 
+    /** Merges cookies by name/domain/path; a response setting one cookie must not drop the others. */
     private static class InMemoryCookieJar implements CookieJar {
-        private final Map<String, List<Cookie>> store = new HashMap<>();
+        private final List<Cookie> store = new ArrayList<>();
 
         @Override
-        public void saveFromResponse(HttpUrl url, List<Cookie> cookies) {
-            store.put(url.host(), cookies);
+        public synchronized void saveFromResponse(HttpUrl url, List<Cookie> cookies) {
+            var now = System.currentTimeMillis();
+            for (var cookie : cookies) {
+                store.removeIf(c -> c.name().equals(cookie.name())
+                        && c.domain().equals(cookie.domain())
+                        && c.path().equals(cookie.path()));
+                if (cookie.expiresAt() > now) {
+                    store.add(cookie);
+                }
+            }
         }
 
         @Override
-        public List<Cookie> loadForRequest(HttpUrl url) {
-            return store.getOrDefault(url.host(), List.of());
+        public synchronized List<Cookie> loadForRequest(HttpUrl url) {
+            var now = System.currentTimeMillis();
+            store.removeIf(c -> c.expiresAt() <= now);
+            return store.stream().filter(c -> c.matches(url)).toList();
         }
     }
 }

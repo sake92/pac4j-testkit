@@ -13,20 +13,20 @@ public final class BasicAuthScenarios {
         var http = new TestHttpClient();
         var authHeader = basicAuthHeader(USERNAME, PASSWORD);
         var resp = http.get(serverUrl + PROTECTED_PATH, Map.of("Authorization", authHeader));
-        assert resp.statusCode() == 200 : "GET /protected valid basic auth: expected 200, got " + resp;
+        Check.that(resp.statusCode() == 200, "GET /protected valid basic auth: expected 200, got " + resp);
     }
 
     public static void runBadCredentials(String serverUrl) throws IOException {
         var http = new TestHttpClient();
         var authHeader = basicAuthHeader(USERNAME, "wrongpass");
         var resp = http.get(serverUrl + PROTECTED_PATH, Map.of("Authorization", authHeader));
-        assert resp.statusCode() == 401 : "GET /protected bad basic auth: expected 401, got " + resp;
+        Check.that(resp.statusCode() == 401, "GET /protected bad basic auth: expected 401, got " + resp);
     }
 
     public static void runMissingAuth(String serverUrl) throws IOException {
         var http = new TestHttpClient();
         var resp = http.get(serverUrl + PROTECTED_PATH, Map.of());
-        assert resp.statusCode() == 401 : "GET /protected no basic auth header: expected 401, got " + resp;
+        Check.that(resp.statusCode() == 401, "GET /protected no basic auth header: expected 401, got " + resp);
     }
 
     private static String basicAuthHeader(String username, String password) {

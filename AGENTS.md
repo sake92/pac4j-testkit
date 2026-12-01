@@ -45,9 +45,10 @@ The testkit is **framework-agnostic by inversion of control**:
 - `TestConfigs` — factory for pac4j `Config` objects (one per auth mechanism)
 - `TestConstants` — endpoint paths, credentials, role constants
 - `TestTokens` — JWT token factory (shares key with `TestConfigs.jwtConfig()`)
+- `TestAuthenticators` — pac4j authenticators accepting exactly the `TestConstants` credentials
 - `JwtScenarios`, `FormScenarios`, `BasicAuthScenarios`, `ApiKeyScenarios`, `OidcScenarios` — scenario runner classes (all have private constructors, static methods)
 
-`TestHttpClient` and `HttpResponse` are **package-private** — internal implementation, not part of the exported API.
+`TestHttpClient`, `HttpResponse` and `Check` are **package-private** — internal implementation, not part of the exported API.
 
 ### Mandated Endpoints (contract between testkit and framework integrator)
 
@@ -72,6 +73,7 @@ Test classes are **package-private** (`class JwtSelfTest` — no `public`). Each
 - No final newline required (`insert_final_newline = false`)
 - Utility classes use private constructors (no instantiation)
 - Minimal public surface — keep internal classes package-private
+- Never use Java `assert` in the testkit — it is a no-op unless the JVM runs with `-ea`, so scenarios would silently pass. Use `Check.that(...)`.
 
 ## Generated Docs & Plans
 
