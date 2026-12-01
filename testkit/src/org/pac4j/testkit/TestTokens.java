@@ -29,11 +29,6 @@ public final class TestTokens {
         return createToken(TestConstants.ADMIN_USERNAME, List.of(TestConstants.ROLE_ADMIN), 3600);
     }
 
-    /** JWT for user "dualuser" with both ROLE_USER and ROLE_ADMIN, valid for 1 hour. */
-    public static String validDualRoleToken() {
-        return createToken("dualuser", List.of(TestConstants.ROLE_USER, TestConstants.ROLE_ADMIN), 3600);
-    }
-
     /** JWT that is structurally valid but already expired (exp = 1 hour ago). */
     public static String expiredToken() {
         return createToken(TestConstants.USERNAME, List.of(TestConstants.ROLE_USER), -3600);

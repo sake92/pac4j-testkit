@@ -1,6 +1,5 @@
 package org.pac4j.testkit;
 
-import org.pac4j.core.authorization.authorizer.RequireAllRolesAuthorizer;
 import org.pac4j.core.authorization.authorizer.RequireAnyRoleAuthorizer;
 import org.pac4j.core.client.Clients;
 import org.pac4j.core.config.Config;
@@ -80,15 +79,6 @@ public final class TestConfigs {
         client.setName("ApiKeyClient");
         var clients = new Clients(TestConstants.CALLBACK_PATH, client);
         return new Config(clients);
-    }
-
-    /** JWT config where /protected requires BOTH ROLE_USER and ROLE_ADMIN. */
-    public static Config allRolesAuthorizerConfig() {
-        var clients = new Clients(TestConstants.CALLBACK_PATH, createJwtClient());
-        var config = new Config(clients);
-        config.addAuthorizer("admin", new RequireAnyRoleAuthorizer(TestConstants.ROLE_ADMIN));
-        config.addAuthorizer("userAndAdmin", new RequireAllRolesAuthorizer(TestConstants.ROLE_USER, TestConstants.ROLE_ADMIN));
-        return config;
     }
 
     /**

@@ -36,12 +36,6 @@
 1. `GET /protected` with no session
 2. Assert: 302 redirect to /login
 
-### runLogout(serverUrl)
-1. `POST /login` with valid credentials → authenticated
-2. `GET /protected` → 200 (session active)
-3. `POST /logout`
-4. `GET /protected` → 302 redirect to /login (session invalidated)
-
 ### runLogoutWithCustomRedirect(serverUrl)
 1. `POST /login` with valid credentials → authenticated
 2. `POST /logout`

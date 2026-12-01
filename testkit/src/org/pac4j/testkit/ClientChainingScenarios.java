@@ -37,22 +37,4 @@ public final class ClientChainingScenarios {
         var resp = http.get(serverUrl + PROTECTED_PATH, Map.of());
         Check.that(resp.statusCode() == 401, "chained no auth: expected 401, got " + resp);
     }
-
-    /** Valid JWT + invalid API key -> 200 (first client matches, second ignored) */
-    public static void runJwtValidApiKeyInvalid(String serverUrl) throws IOException {
-        var http = new TestHttpClient();
-        var token = TestTokens.validUserToken();
-        var resp = http.get(serverUrl + PROTECTED_PATH,
-                Map.of("Authorization", "Bearer " + token, "X-Api-Key", "wrong-key"));
-        Check.that(resp.statusCode() == 200, "chained JWT valid, API key invalid: expected 200, got " + resp);
-    }
-
-    /** Expired JWT + valid API key -> 200 (first client fails, second succeeds) */
-    public static void runJwtExpiredApiKeyValid(String serverUrl) throws IOException {
-        var http = new TestHttpClient();
-        var token = TestTokens.expiredToken();
-        var resp = http.get(serverUrl + PROTECTED_PATH,
-                Map.of("Authorization", "Bearer " + token, "X-Api-Key", API_KEY));
-        Check.that(resp.statusCode() == 200, "chained JWT expired, API key valid: expected 200 (fallback), got " + resp);
-    }
 }

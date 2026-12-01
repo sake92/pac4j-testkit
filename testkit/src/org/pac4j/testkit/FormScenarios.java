@@ -68,18 +68,6 @@ public final class FormScenarios {
         Check.that(location != null && location.contains(LOGIN_PATH), "GET /protected redirect should go to /login, got: " + location);
     }
 
-    /** POST /logout invalidates session -> /protected redirects to /login */
-    public static void runLogout(String serverUrl) throws IOException {
-        var http = new TestHttpClient();
-        http.post(serverUrl + LOGIN_PATH, Map.of("username", USERNAME, "password", PASSWORD));
-        var protectedResp = http.get(serverUrl + PROTECTED_PATH, Map.of());
-        Check.that(protectedResp.statusCode() == 200, "GET /protected before logout: expected 200, got " + protectedResp);
-        var logoutResp = http.post(serverUrl + LOGOUT_PATH, Map.of());
-        Check.that(Check.isRedirect(logoutResp), "POST /logout: expected redirect, got " + logoutResp);
-        var afterLogoutResp = http.get(serverUrl + PROTECTED_PATH, Map.of());
-        Check.that(afterLogoutResp.statusCode() == 302, "GET /protected after logout: expected 302 redirect to login, got " + afterLogoutResp);
-    }
-
     /**
      * POST /logout -> redirects to configured post-logout URL.
      * After logout, /protected is inaccessible.

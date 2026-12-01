@@ -22,11 +22,6 @@ String mockUrl = mockServer.wellKnownUrl("default").toString()
 1. `GET /protected` -> follow redirects through full OAuth flow
 2. Assert: 200
 
-### runLogout(serverUrl, mockServer)
-1. Authenticate via authorization code flow
-2. `POST /logout` → 302/303 redirect
-3. `GET /protected` → 302 redirect to IdP (session invalidated)
-
 ### runUnauthenticatedRedirect(serverUrl, mockOAuthServerUrl)
 1. `GET /protected` with no session
 2. Assert: 302 redirect to IdP authorize endpoint

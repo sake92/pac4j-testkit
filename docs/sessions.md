@@ -1,6 +1,6 @@
 # Session Management Test Scenarios
 
-Uses Form-based authentication to test session behavior: invalidation, isolation, fixation and cookie flags.
+Uses Form-based authentication to test session behavior: isolation, fixation and cookie flags. Logout is covered in [form.md](form.md).
 
 ## Required Endpoints
 - `GET /login` — HTML login form
@@ -9,12 +9,6 @@ Uses Form-based authentication to test session behavior: invalidation, isolation
 - `POST /logout` — session invalidation
 
 ## Scenarios
-
-### runSessionInvalidation(serverUrl)
-1. `POST /login` with valid credentials → authenticated
-2. `GET /protected` → 200 (session active)
-3. `POST /logout`
-4. `GET /protected` → 302 (session invalidated, redirect to /login)
 
 ### runSessionIsolation(serverUrl)
 1. Client A: login as `testuser` → access `/protected` (200)

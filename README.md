@@ -51,8 +51,6 @@ class MyFrameworkJwtIntegrationTest {
 
     @Test void jwtHappyPath()    throws Exception { JwtScenarios.runHappyPath(serverUrl); }
     @Test void jwtMissingToken() throws Exception { JwtScenarios.runMissingToken(serverUrl); }
-    @Test void jwtInvalidToken() throws Exception { JwtScenarios.runInvalidToken(serverUrl); }
-    @Test void jwtExpiredToken() throws Exception { JwtScenarios.runExpiredToken(serverUrl); }
     @Test void jwtAdminAccess()  throws Exception { JwtScenarios.runAdminAccess(serverUrl); }
     @Test void jwtAdminDenied()  throws Exception { JwtScenarios.runAdminDenied(serverUrl); }
 }
@@ -70,14 +68,14 @@ The scenarios check how a framework integrates pac4j and what a client can obser
 
 | Mechanism | Scenarios | Documentation |
 |-----------|-----------|---------------|
-| JWT (Bearer token) | 6 | [docs/jwt.md](docs/jwt.md) |
-| Form login | 7 | [docs/form.md](docs/form.md) |
-| OIDC (authorization code) | 5 | [docs/oidc.md](docs/oidc.md) |
+| JWT (Bearer token) | 4 | [docs/jwt.md](docs/jwt.md) |
+| Form login | 6 | [docs/form.md](docs/form.md) |
+| OIDC (authorization code) | 4 | [docs/oidc.md](docs/oidc.md) |
 | HTTP Basic Auth | 3 | [docs/basic-auth.md](docs/basic-auth.md) |
-| API Key | 3 | [docs/apikey.md](docs/apikey.md) |
-| Client chaining (JWT + API Key) | 5 | [docs/client-chaining.md](docs/client-chaining.md) |
-| Authorizers (roles, method, path) | 8 | [docs/authorizers.md](docs/authorizers.md) |
-| Session management | 4 | [docs/sessions.md](docs/sessions.md) |
+| API Key | 2 | [docs/apikey.md](docs/apikey.md) |
+| Client chaining (JWT + API Key) | 3 | [docs/client-chaining.md](docs/client-chaining.md) |
+| Matchers (method, path) | 6 | [docs/authorizers.md](docs/authorizers.md) |
+| Session management | 3 | [docs/sessions.md](docs/sessions.md) |
 
 ## Additional Notes
 

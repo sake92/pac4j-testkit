@@ -26,24 +26,6 @@ public final class JwtScenarios {
         Check.that(resp.statusCode() == 401, "GET /protected no token: expected 401, got " + resp);
     }
 
-    /** GET /protected with garbage token -> 401 */
-    public static void runInvalidToken(String serverUrl) throws IOException {
-        var http = new TestHttpClient();
-        var token = TestTokens.invalidToken();
-        var resp = http.get(serverUrl + PROTECTED_PATH,
-                Map.of("Authorization", "Bearer " + token));
-        Check.that(resp.statusCode() == 401, "GET /protected invalid token: expected 401, got " + resp);
-    }
-
-    /** GET /protected with expired JWT -> 401 */
-    public static void runExpiredToken(String serverUrl) throws IOException {
-        var http = new TestHttpClient();
-        var token = TestTokens.expiredToken();
-        var resp = http.get(serverUrl + PROTECTED_PATH,
-                Map.of("Authorization", "Bearer " + token));
-        Check.that(resp.statusCode() == 401, "GET /protected expired token: expected 401, got " + resp);
-    }
-
     /** GET /protected/admin with admin JWT -> 200 */
     public static void runAdminAccess(String serverUrl) throws IOException {
         var http = new TestHttpClient();

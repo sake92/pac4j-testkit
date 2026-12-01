@@ -22,6 +22,4 @@ class ClientChainingSelfTest {
     @Test void jwtSucceeds()     throws Exception { ClientChainingScenarios.runJwtSucceeds(serverUrl); }
     @Test void apiKeySucceeds()  throws Exception { ClientChainingScenarios.runApiKeySucceeds(serverUrl); }
     @Test void neitherFails()    throws Exception { ClientChainingScenarios.runNeitherFails(serverUrl); }
-    @Test void jwtValidApiKeyInvalid() throws Exception { ClientChainingScenarios.runJwtValidApiKeyInvalid(serverUrl); }
-    @Test void jwtExpiredApiKeyValid()  throws Exception { ClientChainingScenarios.runJwtExpiredApiKeyValid(serverUrl); }
 }

@@ -36,28 +36,6 @@ public final class OidcScenarios {
     }
 
     /**
-     * RP-initiated logout:
-     * 1. Authenticate via OAuth2 flow
-     * 2. POST /logout -> framework handles logout (expects redirect)
-     * 3. After logout, GET /protected should redirect to authorize (session cleared)
-     */
-    public static void runLogout(String serverUrl, MockOAuth2Server mockServer) throws IOException {
-        var http = new TestHttpClient();
-        mockServer.enqueueCallback(
-                new DefaultOAuth2TokenCallback("default", TestConstants.USERNAME, "JWT",
-                        List.of(OIDC_CLIENT_ID), Map.of("roles", TestConstants.ROLE_USER), 3600L));
-
-        var authResp = http.getFollowRedirects(serverUrl + PROTECTED_PATH, Map.of());
-        Check.that(authResp.statusCode() == 200, "OIDC logout: auth flow should succeed, got " + authResp);
-
-        var logoutResp = http.post(serverUrl + LOGOUT_PATH, Map.of());
-        Check.that(Check.isRedirect(logoutResp), "POST /logout OIDC: expected redirect, got " + logoutResp);
-
-        var afterLogoutResp = http.get(serverUrl + PROTECTED_PATH, Map.of());
-        Check.that(afterLogoutResp.statusCode() == 302, "GET /protected after OIDC logout: expected 302 redirect to IdP, got " + afterLogoutResp);
-    }
-
-    /**
      * Verify unauthenticated access redirects to the IdP's authorize endpoint.
      */
     public static void runUnauthenticatedRedirect(String serverUrl, String mockOAuthServerUrl) throws IOException {

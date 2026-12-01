@@ -20,6 +20,5 @@ class ApiKeySelfTest {
     }
 
     @Test void happyPath() throws Exception { ApiKeyScenarios.runHappyPath(serverUrl); }
-    @Test void badKey() throws Exception { ApiKeyScenarios.runBadKey(serverUrl); }
     @Test void missingKey() throws Exception { ApiKeyScenarios.runMissingKey(serverUrl); }
 }

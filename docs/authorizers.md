@@ -1,21 +1,6 @@
 # Authorizer & Matcher Test Scenarios
 
-Three sub-categories: RequireAllRoles authorizer, HTTP Method Matcher, and Path Matcher. All use JWT-based authentication.
-
-## RequireAllRoles
-
-**Required Endpoints:** `GET /protected`  
-**Config:** `TestConfigs.allRolesAuthorizerConfig()` — secure `/protected` with the `userAndAdmin` authorizer
-
-### runRequireAllRolesAccessGranted(serverUrl)
-1. `GET /protected` with dual-role JWT (ROLE_USER + ROLE_ADMIN)
-2. Assert: 200
-
-### runRequireAllRolesAccessDenied(serverUrl)
-1. `GET /protected` with user-only JWT (ROLE_USER only)
-2. Assert: 403
-
----
+Two sub-categories: HTTP Method Matcher and Path Matcher. Both check that the framework passes matcher names to pac4j and reports the request method and path correctly (pac4j `WebContext`). All use JWT-based authentication.
 
 ## Method Matcher
 
@@ -60,7 +45,6 @@ In pac4j a matcher decides which requests the security check runs on. A request 
 ## Tokens
 All scenarios use `TestTokens` JWT tokens:
 - `validUserToken()` — ROLE_USER
-- `validDualRoleToken()` — ROLE_USER + ROLE_ADMIN
 - `validAdminToken()` — ROLE_ADMIN
 
 Use `TestConstants.UNPROTECTED_PATH` (`/other`) when wiring the path matcher endpoint.

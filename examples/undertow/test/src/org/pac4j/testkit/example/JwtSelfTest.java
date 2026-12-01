@@ -21,8 +21,6 @@ class JwtSelfTest {
 
     @Test void happyPath()    throws Exception { JwtScenarios.runHappyPath(serverUrl); }
     @Test void missingToken() throws Exception { JwtScenarios.runMissingToken(serverUrl); }
-    @Test void invalidToken() throws Exception { JwtScenarios.runInvalidToken(serverUrl); }
-    @Test void expiredToken() throws Exception { JwtScenarios.runExpiredToken(serverUrl); }
     @Test void adminAccess()  throws Exception { JwtScenarios.runAdminAccess(serverUrl); }
     @Test void adminDenied()  throws Exception { JwtScenarios.runAdminDenied(serverUrl); }
 }

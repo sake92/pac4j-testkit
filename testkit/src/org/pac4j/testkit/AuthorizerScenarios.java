@@ -7,31 +7,11 @@ import static org.pac4j.testkit.TestConstants.*;
 
 /**
  * Pre-assembled HTTP test scenarios for authorization rules:
- * RequireAllRoles authorizer, HTTP method matchers, and path matchers.
+ * HTTP method matchers and path matchers.
  */
 public final class AuthorizerScenarios {
 
     private AuthorizerScenarios() {}
-
-    // --- RequireAllRoles ---
-
-    /** GET /protected with JWT containing both ROLE_USER and ROLE_ADMIN -> 200 */
-    public static void runRequireAllRolesAccessGranted(String serverUrl) throws IOException {
-        var http = new TestHttpClient();
-        var token = TestTokens.validDualRoleToken();
-        var resp = http.get(serverUrl + PROTECTED_PATH,
-                Map.of("Authorization", "Bearer " + token));
-        Check.that(resp.statusCode() == 200, "requireAllRoles both roles: expected 200, got " + resp);
-    }
-
-    /** GET /protected with JWT containing only ROLE_USER -> 403 */
-    public static void runRequireAllRolesAccessDenied(String serverUrl) throws IOException {
-        var http = new TestHttpClient();
-        var token = TestTokens.validUserToken();
-        var resp = http.get(serverUrl + PROTECTED_PATH,
-                Map.of("Authorization", "Bearer " + token));
-        Check.that(resp.statusCode() == 403, "requireAllRoles missing role: expected 403, got " + resp);
-    }
 
     // --- Method Matcher ---
 

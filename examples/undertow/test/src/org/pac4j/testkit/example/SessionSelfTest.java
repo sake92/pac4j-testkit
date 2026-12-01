@@ -19,10 +19,6 @@ class SessionSelfTest {
         server.close();
     }
 
-    @Test void sessionInvalidation() throws Exception {
-        SessionScenarios.runSessionInvalidation(serverUrl);
-    }
-
     @Test void sessionIsolation() throws Exception {
         SessionScenarios.runSessionIsolation(serverUrl);
     }

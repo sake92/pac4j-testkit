@@ -15,27 +15,6 @@ public final class SessionScenarios {
     private SessionScenarios() {}
 
     /**
-     * Login, access protected resource, logout,
-     * verify protected resource is no longer accessible.
-     */
-    public static void runSessionInvalidation(String serverUrl) throws IOException {
-        var http = new TestHttpClient();
-        // login
-        var loginResp = http.post(serverUrl + LOGIN_PATH,
-                Map.of("username", USERNAME, "password", PASSWORD));
-        Check.that(Check.isRedirect(loginResp), "POST /login: expected redirect, got " + loginResp);
-        // access protected
-        var protectedResp = http.get(serverUrl + PROTECTED_PATH, Map.of());
-        Check.that(protectedResp.statusCode() == 200, "GET /protected before logout: expected 200, got " + protectedResp);
-        // logout
-        var logoutResp = http.post(serverUrl + LOGOUT_PATH, Map.of());
-        Check.that(Check.isRedirect(logoutResp), "POST /logout: expected redirect, got " + logoutResp);
-        // protected inaccessible after logout
-        var afterLogoutResp = http.get(serverUrl + PROTECTED_PATH, Map.of());
-        Check.that(afterLogoutResp.statusCode() == 302, "GET /protected after logout: expected 302 redirect to login, got " + afterLogoutResp);
-    }
-
-    /**
      * Two separate users with separate sessions.
      * Logging out user1 does not affect user2's session.
      */

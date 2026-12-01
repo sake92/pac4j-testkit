@@ -14,14 +14,6 @@
 1. `GET /protected` with no Authorization header
 2. Assert: 401
 
-### runInvalidToken(serverUrl)
-1. `GET /protected` with `Authorization: Bearer <garbage>`
-2. Assert: 401
-
-### runExpiredToken(serverUrl)
-1. `GET /protected` with `Authorization: Bearer <expired token>`
-2. Assert: 401
-
 ### runAdminAccess(serverUrl)
 1. `GET /protected/admin` with `Authorization: Bearer <admin token>`
 2. Assert: 200
