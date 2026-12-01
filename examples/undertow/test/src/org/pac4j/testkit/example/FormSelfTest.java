@@ -23,6 +23,7 @@ class FormSelfTest {
     @Test void badCredentials() throws Exception { FormScenarios.runBadCredentials(serverUrl); }
     @Test void redirectWhenUnauthenticated() throws Exception { FormScenarios.runRedirectWhenUnauthenticated(serverUrl); }
     @Test void redirectAfterLogin()  throws Exception { FormScenarios.runRedirectAfterLoginToRequestedUrl(serverUrl); }
+    @Test void redirectAfterLoginKeepsQueryString() throws Exception { FormScenarios.runRedirectAfterLoginKeepsQueryString(serverUrl); }
     @Test void logoutCustomRedirect() throws Exception { FormScenarios.runLogoutWithCustomRedirect(serverUrl); }
     @Test void logoutRequiresPost() throws Exception { FormScenarios.runLogoutRequiresPost(serverUrl); }
 }

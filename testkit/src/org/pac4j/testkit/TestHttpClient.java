@@ -79,8 +79,28 @@ class TestHttpClient {
                 hdrs.put(name, resp.headers().get(name));
             }
             var body = resp.body() != null ? resp.body().string() : "";
-            return new HttpResponse(resp.code(), hdrs, resp.headers("Set-Cookie"), body);
+            var redirects = new ArrayList<String>();
+            for (var prior = resp.priorResponse(); prior != null; prior = prior.priorResponse()) {
+                redirects.addFirst(requestLine(prior.request()) + " -> " + prior.code());
+            }
+            return new HttpResponse(requestLine(resp.request()), resp.code(), hdrs, resp.headers("Set-Cookie"), body, redirects);
+        } catch (java.net.ConnectException e) {
+            throw new IOException(requestLine(req) + " failed: " + e.getMessage()
+                    + ". Is the server running, and is the serverUrl passed to the scenario correct?", e);
+        } catch (java.net.ProtocolException e) {
+            if (e.getMessage() != null && e.getMessage().startsWith("Too many follow-up requests")) {
+                throw new IOException(requestLine(req) + ": redirect loop (" + e.getMessage() + "). Typical causes:"
+                        + " the callback endpoint is not mapped, or the session (cookie) is lost between requests,"
+                        + " so pac4j restarts the login every time.", e);
+            }
+            throw e;
+        } catch (java.net.SocketTimeoutException e) {
+            throw new IOException(requestLine(req) + " timed out: the server did not answer (blocked or deadlocked handler?)", e);
         }
+    }
+
+    private static String requestLine(Request req) {
+        return req.method() + " " + req.url();
     }
 
     /** Merges cookies by name/domain/path; a response setting one cookie must not drop the others. */

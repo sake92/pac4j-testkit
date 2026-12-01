@@ -77,6 +77,7 @@ Test classes are **package-private** (`class JwtSelfTest` — no `public`). Each
 - Utility classes use private constructors (no instantiation)
 - Minimal public surface — keep internal classes package-private
 - Never use Java `assert` in the testkit — it is a no-op unless the JVM runs with `-ea`, so scenarios would silently pass. Use `Check.that(...)`.
+- Failure messages are for integrators debugging their framework: include the full `HttpResponse` (its `toString()` shows request, status, redirects, `Location`, truncated body) and name the likely cause.
 - Scenarios test the framework integration and externally observable HTTP behavior, not pac4j internals (e.g. no JWT signature or OIDC token validation scenarios): ask "could a framework integration get this wrong?"
 
 ## Generated Docs & Plans

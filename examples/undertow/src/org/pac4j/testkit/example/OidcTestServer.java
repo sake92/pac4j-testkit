@@ -2,6 +2,7 @@ package org.pac4j.testkit.example;
 
 import io.undertow.Undertow;
 import io.undertow.server.handlers.PathHandler;
+import io.undertow.server.handlers.ProxyPeerAddressHandler;
 import io.undertow.server.handlers.SameSiteCookieHandler;
 import io.undertow.server.session.InMemorySessionManager;
 import io.undertow.server.session.SessionAttachmentHandler;
@@ -46,7 +47,8 @@ public class OidcTestServer implements AutoCloseable {
 
         server = Undertow.builder()
             .addHttpListener(0, "localhost")
-            .setHandler(new SameSiteCookieHandler(sessionHandler, "Lax"))
+            // trust X-Forwarded-* as behind a reverse proxy (only safe when the proxy sets/overwrites them)
+            .setHandler(new ProxyPeerAddressHandler(new SameSiteCookieHandler(sessionHandler, "Lax")))
             .build();
         server.start();
         port = ((InetSocketAddress) server.getListenerInfo().get(0).getAddress()).getPort();

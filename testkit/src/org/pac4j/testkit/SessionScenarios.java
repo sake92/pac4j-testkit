@@ -42,7 +42,7 @@ public final class SessionScenarios {
 
         // client1 can no longer access
         var afterLogout1 = client1.get(serverUrl + PROTECTED_PATH, Map.of());
-        Check.that(afterLogout1.statusCode() == 302, "client1 after logout: expected 302 redirect, got " + afterLogout1.statusCode());
+        Check.that(afterLogout1.statusCode() == 302, "client1 after logout: expected 302 redirect, got " + afterLogout1);
 
         // client2 still can access (session isolation)
         var client2Protected = client2.get(serverUrl + PROTECTED_ADMIN_PATH, Map.of());

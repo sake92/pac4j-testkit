@@ -27,6 +27,16 @@ String mockUrl = mockServer.wellKnownUrl("default").toString()
 2. Assert: 302 redirect to IdP authorize endpoint
 3. Assert: its `redirect_uri` is the absolute callback URL of the app. The framework's request URL (pac4j `WebContext`) decides this, so a wrong scheme, host or port shows up here.
 
+### runAuthorizationCodeFlowKeepsQueryString(serverUrl, mockServer)
+1. `GET /protected?tab=keys&tag=a&tag=b%20c` → follow redirects through the full flow
+2. Assert: 200, body `testuser`, and the flow ends on the originally requested URL with the query string unchanged
+
+### runRedirectUriBehindProxy(serverUrl, mockOAuthServerUrl)
+1. `GET /protected` with `X-Forwarded-Proto: https`, `X-Forwarded-Host: app.example.test`, `X-Forwarded-Port: 443`, as a TLS-terminating reverse proxy would send
+2. Assert: redirect to the IdP whose `redirect_uri` starts with `https://app.example.test/callback`
+
+The server under test must trust forwarded headers, as it has to in a deployment behind a proxy (Undertow: `ProxyPeerAddressHandler`; Spring Boot: `server.forward-headers-strategy`). Only trust them when the proxy sets or overwrites them, otherwise clients can spoof the host.
+
 ### runCallbackError(serverUrl)
 1. `GET /callback?error=access_denied&error_description=user+denied`
 2. Assert: non-200 response (302 or 403)

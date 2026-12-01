@@ -61,6 +61,26 @@ public final class FormScenarios {
         Check.profile(adminResp, ADMIN_USERNAME, "GET /protected/admin after login");
     }
 
+    /**
+     * Like {@link #runRedirectAfterLoginToRequestedUrl}, with a query string: the redirect after login
+     * must restore it unchanged (the framework's full request URL must include it, encoded as received).
+     */
+    public static void runRedirectAfterLoginKeepsQueryString(String serverUrl) throws IOException {
+        var http = new TestHttpClient();
+        var requested = PROTECTED_ADMIN_PATH + "?" + QUERY_STRING;
+        var unauthedResp = http.get(serverUrl + requested, Map.of());
+        Check.that(unauthedResp.statusCode() == 302, "GET " + requested + " no session: expected 302 redirect to login, got " + unauthedResp);
+
+        var loginResp = http.post(serverUrl + LOGIN_PATH, Map.of("username", ADMIN_USERNAME, "password", ADMIN_PASSWORD));
+        Check.that(Check.isRedirect(loginResp), "POST /login: expected redirect, got " + loginResp);
+        var location = loginResp.headers().get("Location");
+        Check.that(location != null && location.endsWith(requested),
+                "POST /login must redirect back to " + requested + " with the query string unchanged"
+                        + " (dropped or re-encoded by the framework's request URL?), got Location: " + location);
+
+        Check.profile(http.get(serverUrl + requested, Map.of()), ADMIN_USERNAME, "GET " + requested + " after login");
+    }
+
     /** GET /protected with no session -> redirect to /login */
     public static void runRedirectWhenUnauthenticated(String serverUrl) throws IOException {
         var http = new TestHttpClient();
@@ -76,9 +96,10 @@ public final class FormScenarios {
      */
     public static void runLogoutWithCustomRedirect(String serverUrl) throws IOException {
         var http = new TestHttpClient();
-        http.post(serverUrl + LOGIN_PATH, Map.of("username", USERNAME, "password", PASSWORD));
+        var login = http.post(serverUrl + LOGIN_PATH, Map.of("username", USERNAME, "password", PASSWORD));
+        Check.that(Check.isRedirect(login), "POST /login: expected redirect, got " + login);
         var protectedResp = http.get(serverUrl + PROTECTED_PATH, Map.of());
-        Check.that(protectedResp.statusCode() == 200, "GET /protected before logout: expected 200, got " + protectedResp);
+        Check.profile(protectedResp, USERNAME, "GET /protected before logout");
         var logoutResp = http.post(serverUrl + LOGOUT_PATH, Map.of());
         Check.that(Check.isRedirect(logoutResp), "POST /logout: expected redirect, got " + logoutResp);
         var location = logoutResp.headers().get("Location");

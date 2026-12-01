@@ -12,6 +12,12 @@ public final class TestConstants {
     public static final String LOGOUT_CALLBACK_PATH = "/logout/callback";
     public static final String POST_LOGOUT_REDIRECT_PATH = "/";
 
+    /** Query string used to check that requested URLs survive login unchanged (repeated key, encoded space). */
+    public static final String QUERY_STRING = "tab=keys&tag=a&tag=b%20c";
+
+    /** Public host the X-Forwarded-Host header claims in the reverse proxy scenario. */
+    public static final String PROXY_HOST = "app.example.test";
+
     public static final String USERNAME = "testuser";
     public static final String PASSWORD = "testpass";
     public static final String ADMIN_USERNAME = "admin";

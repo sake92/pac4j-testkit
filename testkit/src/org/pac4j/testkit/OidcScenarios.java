@@ -36,6 +36,46 @@ public final class OidcScenarios {
     }
 
     /**
+     * Authorization code flow started from a URL with a query string: after the IdP round trip
+     * the browser must land on the originally requested URL, query string unchanged.
+     */
+    public static void runAuthorizationCodeFlowKeepsQueryString(String serverUrl, MockOAuth2Server mockServer) throws IOException {
+        var http = new TestHttpClient();
+        mockServer.enqueueCallback(
+                new DefaultOAuth2TokenCallback("default", USERNAME, "JWT", List.of(OIDC_CLIENT_ID), Map.of(), 3600L));
+        var requested = serverUrl + PROTECTED_PATH + "?" + QUERY_STRING;
+        var resp = http.getFollowRedirects(requested, Map.of());
+        Check.profile(resp, USERNAME, "OAuth2 auth code flow from " + PROTECTED_PATH + "?" + QUERY_STRING);
+        Check.that(resp.request().equals("GET " + requested),
+                "OAuth2 auth code flow must end on the originally requested URL " + requested
+                        + " (query string dropped or re-encoded by the framework's request URL?), got " + resp);
+    }
+
+    /**
+     * Behind a TLS-terminating reverse proxy the app sees plain http on an internal host;
+     * the redirect_uri sent to the IdP must still be the public URL taken from the X-Forwarded-* headers.
+     * Requires the server to be configured to trust forwarded headers, as it must be in such a deployment.
+     */
+    public static void runRedirectUriBehindProxy(String serverUrl, String mockOAuthServerUrl) throws IOException {
+        var http = new TestHttpClient();
+        var resp = http.get(serverUrl + PROTECTED_PATH, Map.of(
+                "X-Forwarded-Proto", "https",
+                "X-Forwarded-Host", PROXY_HOST,
+                "X-Forwarded-Port", "443"));
+        Check.that(resp.statusCode() == 302, "GET /protected via proxy: expected 302 redirect to IdP, got " + resp);
+        var location = resp.headers().get("Location");
+        var authorize = location == null ? null : HttpUrl.parse(location);
+        Check.that(authorize != null && location.startsWith(mockOAuthServerUrl),
+                "GET /protected via proxy: expected redirect to the IdP at " + mockOAuthServerUrl + ", got " + resp);
+        var expected = "https://" + PROXY_HOST + CALLBACK_PATH;
+        var redirectUri = authorize.queryParameter("redirect_uri");
+        Check.that(redirectUri != null && redirectUri.startsWith(expected),
+                "behind a proxy (X-Forwarded-Proto: https, X-Forwarded-Host: " + PROXY_HOST + ") redirect_uri must start with "
+                        + expected + ", got: " + redirectUri + ". Does the server trust X-Forwarded-* headers"
+                        + " (e.g. Undertow ProxyPeerAddressHandler, Spring server.forward-headers-strategy)?");
+    }
+
+    /**
      * Verify unauthenticated access redirects to the IdP's authorize endpoint.
      */
     public static void runUnauthenticatedRedirect(String serverUrl, String mockOAuthServerUrl) throws IOException {

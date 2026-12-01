@@ -17,9 +17,19 @@ final class Check {
      */
     static void profile(HttpResponse resp, String expectedId, String what) {
         Check.that(resp.statusCode() == 200, what + ": expected 200, got " + resp);
-        Check.that(expectedId.equals(resp.body().strip()),
-                what + ": the protected endpoint must respond with the authenticated profile id '" + expectedId
-                        + "' (is the profile propagated to the application?), got body: '" + resp.body() + "'");
+        var body = resp.body().strip();
+        String problem;
+        if (body.isEmpty()) {
+            problem = "an empty body: the application sees no profile (is the pac4j profile propagated to the request?)";
+        } else if (body.equals(TestConstants.USERNAME) || body.equals(TestConstants.ADMIN_USERNAME)
+                || body.equals(TestConstants.API_KEY_PROFILE_ID)) {
+            problem = "'" + body + "': another user's profile (state leaked between requests?)";
+        } else {
+            problem = "'" + body + "': the body must be exactly the profile id (see the mandated endpoints in the README)";
+        }
+        Check.that(expectedId.equals(body), what + ": /protected must respond with the authenticated profile id '"
+                + expectedId + "', got " + problem
+                + ". Response: " + resp);
     }
 
     /** 302 or 303: pac4j answers a POST with 303 when it uses modern HTTP codes. */

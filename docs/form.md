@@ -31,7 +31,13 @@
 3. `POST /login` with `username=admin&password=adminpass`
 4. Assert: 302 or 303 redirect to /protected/admin (preserves originally requested URL)
 5. `GET /protected/admin`
-6. Assert: 200
+6. Assert: 200, body `admin`
+
+### runRedirectAfterLoginKeepsQueryString(serverUrl)
+1. `GET /protected/admin?tab=keys&tag=a&tag=b%20c` with no session → 302 to /login
+2. `POST /login` as admin
+3. Assert: the redirect goes back to `/protected/admin?tab=keys&tag=a&tag=b%20c`, with the query string unchanged (not dropped, not re-encoded, repeated keys kept)
+4. `GET` it → 200, body `admin`
 
 ### runRedirectWhenUnauthenticated(serverUrl)
 1. `GET /protected` with no session

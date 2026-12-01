@@ -34,6 +34,14 @@ class OidcSelfTest {
         OidcScenarios.runAuthorizationCodeFlow(serverUrl, mockServer);
     }
 
+    @Test void authorizationCodeFlowKeepsQueryString() throws Exception {
+        OidcScenarios.runAuthorizationCodeFlowKeepsQueryString(serverUrl, mockServer);
+    }
+
+    @Test void redirectUriBehindProxy() throws Exception {
+        OidcScenarios.runRedirectUriBehindProxy(serverUrl, mockServer.baseUrl().toString());
+    }
+
     @Test void callbackError() throws Exception {
         OidcScenarios.runCallbackError(serverUrl);
     }
