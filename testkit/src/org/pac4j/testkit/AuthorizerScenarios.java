@@ -21,7 +21,7 @@ public final class AuthorizerScenarios {
         var token = TestTokens.validUserToken();
         var resp = http.get(serverUrl + PROTECTED_PATH,
                 Map.of("Authorization", "Bearer " + token));
-        Check.that(resp.statusCode() == 200, "methodMatcher GET: expected 200, got " + resp);
+        Check.profile(resp, USERNAME, "methodMatcher GET");
     }
 
     /** GET /protected with no token -> 401 (GET matches, so security runs) */
@@ -50,7 +50,7 @@ public final class AuthorizerScenarios {
         var token = TestTokens.validUserToken();
         var resp = http.get(serverUrl + PROTECTED_PATH,
                 Map.of("Authorization", "Bearer " + token));
-        Check.that(resp.statusCode() == 200, "pathMatcher /protected: expected 200, got " + resp);
+        Check.profile(resp, USERNAME, "pathMatcher /protected");
     }
 
     /** GET /protected with no token -> 401 (the path matcher must not disable security on /protected) */

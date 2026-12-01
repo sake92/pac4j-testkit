@@ -23,6 +23,7 @@
 ### runBadCredentials(serverUrl)
 1. `POST /login` with `username=testuser&password=wrongpassword`
 2. Assert: 302 or 303 redirect containing /login and error
+3. `GET /protected` → 302 (the failed login left no authenticated session)
 
 ### runRedirectAfterLoginToRequestedUrl(serverUrl)
 1. `GET /protected/admin` with no session

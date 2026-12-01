@@ -61,6 +61,8 @@ The testkit is **framework-agnostic by inversion of control**:
 | `/callback` | GET | Oidc |
 | `/logout` | POST | Form, Oidc |
 
+`/protected` and `/protected/admin` respond with the authenticated profile id as the whole body (empty when there is none); scenarios assert it with `Check.profile(...)`.
+
 ## Tests
 
 The library itself has **no unit tests**. The example Undertow tests under `examples/undertow/test/` serve as the only automated verification — they exercise every scenario against a real pac4j integration (Undertow).

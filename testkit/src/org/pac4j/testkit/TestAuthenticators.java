@@ -50,7 +50,7 @@ public final class TestAuthenticators {
                 return Optional.empty();
             }
             var profile = new CommonProfile();
-            profile.setId("api-key-client");
+            profile.setId(TestConstants.API_KEY_PROFILE_ID);
             profile.addRole(TestConstants.ROLE_USER);
             creds.setUserProfile(profile);
             return Optional.of(creds);

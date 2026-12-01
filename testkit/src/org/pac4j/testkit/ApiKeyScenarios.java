@@ -12,7 +12,7 @@ public final class ApiKeyScenarios {
     public static void runHappyPath(String serverUrl) throws IOException {
         var http = new TestHttpClient();
         var resp = http.get(serverUrl + PROTECTED_PATH, Map.of("X-Api-Key", API_KEY));
-        Check.that(resp.statusCode() == 200, "GET /protected valid API key: expected 200, got " + resp);
+        Check.profile(resp, API_KEY_PROFILE_ID, "GET /protected valid API key");
     }
 
     public static void runMissingKey(String serverUrl) throws IOException {

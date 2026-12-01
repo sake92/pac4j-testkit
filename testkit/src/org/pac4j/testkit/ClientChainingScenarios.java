@@ -20,7 +20,7 @@ public final class ClientChainingScenarios {
         var token = TestTokens.validUserToken();
         var resp = http.get(serverUrl + PROTECTED_PATH,
                 Map.of("Authorization", "Bearer " + token));
-        Check.that(resp.statusCode() == 200, "chained JWT: expected 200, got " + resp);
+        Check.profile(resp, USERNAME, "chained JWT");
     }
 
     /** GET /protected with valid API key (second in chain) -> 200 */
@@ -28,7 +28,7 @@ public final class ClientChainingScenarios {
         var http = new TestHttpClient();
         var resp = http.get(serverUrl + PROTECTED_PATH,
                 Map.of("X-Api-Key", API_KEY));
-        Check.that(resp.statusCode() == 200, "chained API key: expected 200, got " + resp);
+        Check.profile(resp, API_KEY_PROFILE_ID, "chained API key");
     }
 
     /** GET /protected with no auth headers -> 401 */

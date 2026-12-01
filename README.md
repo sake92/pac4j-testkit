@@ -34,6 +34,8 @@ Expose the endpoints relevant to the auth mechanisms you are testing:
 | `/callback` | GET | OIDC callback | Oidc |
 | `/logout` | POST | Session invalidation | Form, Oidc |
 
+`/protected` and `/protected/admin` must respond with **the authenticated profile's id as the whole body** (e.g. `testuser`), read the way application code in your framework reads it. The scenarios check it, so they cover how the profile reaches the application, including when many requests arrive at once.
+
 ### 2. Wire up your test
 
 ```java
@@ -67,14 +69,14 @@ The scenarios check how a framework integrates pac4j and what a client can obser
 
 | Mechanism | Scenarios | Documentation |
 |-----------|-----------|---------------|
-| JWT (Bearer token) | 4 | [docs/jwt.md](docs/jwt.md) |
+| JWT (Bearer token) | 5 | [docs/jwt.md](docs/jwt.md) |
 | Form login | 6 | [docs/form.md](docs/form.md) |
 | OIDC (authorization code) | 4 | [docs/oidc.md](docs/oidc.md) |
 | HTTP Basic Auth | 3 | [docs/basic-auth.md](docs/basic-auth.md) |
 | API Key | 2 | [docs/apikey.md](docs/apikey.md) |
 | Client chaining (JWT + API Key) | 3 | [docs/client-chaining.md](docs/client-chaining.md) |
 | Matchers (method, path) | 6 | [docs/authorizers.md](docs/authorizers.md) |
-| Session management | 3 | [docs/sessions.md](docs/sessions.md) |
+| Session management | 4 | [docs/sessions.md](docs/sessions.md) |
 
 ## Additional Notes
 

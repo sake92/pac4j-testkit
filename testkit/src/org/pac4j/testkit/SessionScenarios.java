@@ -33,8 +33,8 @@ public final class SessionScenarios {
         Check.that(Check.isRedirect(login2), "client2 login: expected redirect, got " + login2);
 
         // both can access protected
-        Check.that(client1.get(serverUrl + PROTECTED_PATH, Map.of()).statusCode() == 200, "client1 access after login: expected 200");
-        Check.that(client2.get(serverUrl + PROTECTED_ADMIN_PATH, Map.of()).statusCode() == 200, "client2 admin access after login: expected 200");
+        Check.profile(client1.get(serverUrl + PROTECTED_PATH, Map.of()), USERNAME, "client1 access after login");
+        Check.profile(client2.get(serverUrl + PROTECTED_ADMIN_PATH, Map.of()), ADMIN_USERNAME, "client2 admin access after login");
 
         // logout client1 only
         var logout1 = client1.post(serverUrl + LOGOUT_PATH, Map.of());
@@ -46,7 +46,7 @@ public final class SessionScenarios {
 
         // client2 still can access (session isolation)
         var client2Protected = client2.get(serverUrl + PROTECTED_ADMIN_PATH, Map.of());
-        Check.that(client2Protected.statusCode() == 200, "client2 after client1 logout: expected 200 (session isolation), got " + client2Protected.statusCode());
+        Check.profile(client2Protected, ADMIN_USERNAME, "client2 after client1 logout (session isolation)");
     }
 
     /**
@@ -59,12 +59,15 @@ public final class SessionScenarios {
         var victim = new TestHttpClient();
         var preLogin = victim.get(serverUrl + PROTECTED_PATH, Map.of());
         Check.that(preLogin.statusCode() == 302, "GET /protected before login: expected 302, got " + preLogin);
+        // without a pre-login session cookie there is nothing to fixate and the check below would pass vacuously
+        Check.that(!preLogin.setCookies().isEmpty(),
+                "GET /protected before login set no cookie: expected a session cookie (pac4j saves the requested URL in the session)");
         var attacker = victim.withCopiedCookies();
 
         var login = victim.post(serverUrl + LOGIN_PATH, Map.of("username", USERNAME, "password", PASSWORD));
         Check.that(Check.isRedirect(login), "POST /login: expected redirect, got " + login);
         var victimResp = victim.get(serverUrl + PROTECTED_PATH, Map.of());
-        Check.that(victimResp.statusCode() == 200, "victim after login: expected 200, got " + victimResp);
+        Check.profile(victimResp, USERNAME, "victim after login");
 
         var attackerResp = attacker.get(serverUrl + PROTECTED_PATH, Map.of());
         Check.that(attackerResp.statusCode() != 200,
@@ -86,5 +89,34 @@ public final class SessionScenarios {
             Check.that(lower.contains("httponly"), "login cookie must be HttpOnly: " + cookie);
             Check.that(lower.contains("samesite="), "login cookie must set SameSite: " + cookie);
         }
+    }
+
+    /**
+     * Two logged-in users and an anonymous client hit /protected simultaneously:
+     * each must see exactly its own profile (or none). Catches session/profile state
+     * leaking between concurrent requests.
+     */
+    public static void runConcurrentSessionsSeeOwnProfile(String serverUrl) throws IOException {
+        var user = new TestHttpClient();
+        var admin = new TestHttpClient();
+        var anonymous = new TestHttpClient();
+        var loginUser = user.post(serverUrl + LOGIN_PATH, Map.of("username", USERNAME, "password", PASSWORD));
+        Check.that(Check.isRedirect(loginUser), "user login: expected redirect, got " + loginUser);
+        var loginAdmin = admin.post(serverUrl + LOGIN_PATH, Map.of("username", ADMIN_USERNAME, "password", ADMIN_PASSWORD));
+        Check.that(Check.isRedirect(loginAdmin), "admin login: expected redirect, got " + loginAdmin);
+
+        Concurrent.run(Concurrent.REQUESTS, i -> {
+            switch (i % 3) {
+                case 0 -> Check.profile(user.get(serverUrl + PROTECTED_PATH, Map.of()),
+                        USERNAME, "concurrent request #" + i + " (user session)");
+                case 1 -> Check.profile(admin.get(serverUrl + PROTECTED_PATH, Map.of()),
+                        ADMIN_USERNAME, "concurrent request #" + i + " (admin session)");
+                default -> {
+                    var resp = anonymous.get(serverUrl + PROTECTED_PATH, Map.of());
+                    Check.that(resp.statusCode() == 302,
+                            "concurrent request #" + i + " (no session): expected 302 redirect to login, got " + resp);
+                }
+            }
+        });
     }
 }

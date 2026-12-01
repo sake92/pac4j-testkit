@@ -13,14 +13,14 @@ String mockUrl = mockServer.wellKnownUrl("default").toString()
 
 ## Required Endpoints
 - `GET /callback` — OIDC callback endpoint
-- `GET /protected` — requires authenticated OIDC session
+- `GET /protected` — requires authenticated OIDC session; body = profile id
 - `POST /logout` — local logout plus RP-initiated logout at the IdP (pac4j `centralLogout`)
 
 ## Scenarios
 
 ### runAuthorizationCodeFlow(serverUrl, mockServer)
 1. `GET /protected` -> follow redirects through full OAuth flow
-2. Assert: 200
+2. Assert: 200, body `testuser`
 
 ### runUnauthenticatedRedirect(serverUrl, mockOAuthServerUrl)
 1. `GET /protected` with no session
@@ -30,6 +30,7 @@ String mockUrl = mockServer.wellKnownUrl("default").toString()
 ### runCallbackError(serverUrl)
 1. `GET /callback?error=access_denied&error_description=user+denied`
 2. Assert: non-200 response (302 or 403)
+3. `GET /protected` → not 200 (the failed callback left no authenticated session; pac4j may answer 401 because it remembers the failed attempt)
 
 ### runRpInitiatedLogout(serverUrl, mockServer)
 1. Authenticate via authorization code flow

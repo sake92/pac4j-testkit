@@ -1,13 +1,11 @@
 package org.pac4j.testkit.example;
 
 import io.undertow.Undertow;
-import io.undertow.server.HttpHandler;
 import io.undertow.server.handlers.PathHandler;
 import io.undertow.server.handlers.SameSiteCookieHandler;
 import io.undertow.server.session.InMemorySessionManager;
 import io.undertow.server.session.SessionAttachmentHandler;
 import io.undertow.server.session.SessionCookieConfig;
-import io.undertow.util.StatusCodes;
 import java.net.InetSocketAddress;
 import org.pac4j.core.adapter.FrameworkAdapter;
 import org.pac4j.core.config.Config;
@@ -23,13 +21,8 @@ public class ApiKeyTestServer implements AutoCloseable {
         FrameworkAdapter.INSTANCE.applyDefaultSettingsIfUndefined(config);
         config.setProfileManagerFactory(UndertowProfileManager::new);
 
-        var okHandler = (HttpHandler) ex -> {
-            ex.setStatusCode(StatusCodes.OK);
-            ex.getResponseSender().send("OK");
-        };
-
         var pathHandler = new PathHandler();
-        pathHandler.addExactPath("/protected", SecurityHandler.build(okHandler, config));
+        pathHandler.addExactPath("/protected", SecurityHandler.build(ProfileIdHandler.INSTANCE, config));
 
         var sessionManager = new InMemorySessionManager("SessionManager");
         var sessionConfig = new SessionCookieConfig().setHttpOnly(true);

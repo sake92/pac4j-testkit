@@ -17,6 +17,8 @@ public final class TestConstants {
     public static final String ADMIN_USERNAME = "admin";
     public static final String ADMIN_PASSWORD = "adminpass";
     public static final String API_KEY = "test-api-key";
+    /** Profile id the API key authenticator assigns (an API key identifies a client, not a user). */
+    public static final String API_KEY_PROFILE_ID = "api-key-client";
     public static final String OIDC_CLIENT_ID = "test-client-id";
     public static final String OIDC_CLIENT_SECRET = "test-client-secret";
 

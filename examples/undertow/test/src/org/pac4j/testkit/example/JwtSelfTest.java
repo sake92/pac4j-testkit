@@ -23,4 +23,5 @@ class JwtSelfTest {
     @Test void missingToken() throws Exception { JwtScenarios.runMissingToken(serverUrl); }
     @Test void adminAccess()  throws Exception { JwtScenarios.runAdminAccess(serverUrl); }
     @Test void adminDenied()  throws Exception { JwtScenarios.runAdminDenied(serverUrl); }
+    @Test void concurrentRequestsSeeOwnProfile() throws Exception { JwtScenarios.runConcurrentRequestsSeeOwnProfile(serverUrl); }
 }

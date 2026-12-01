@@ -1,7 +1,6 @@
 package org.pac4j.testkit.example;
 
 import io.undertow.Undertow;
-import io.undertow.server.HttpHandler;
 import io.undertow.server.handlers.PathHandler;
 import io.undertow.server.handlers.SameSiteCookieHandler;
 import io.undertow.server.session.InMemorySessionManager;
@@ -26,13 +25,8 @@ public class OidcTestServer implements AutoCloseable {
         FrameworkAdapter.INSTANCE.applyDefaultSettingsIfUndefined(config);
         config.setProfileManagerFactory(UndertowProfileManager::new);
 
-        var okHandler = (HttpHandler) ex -> {
-            ex.setStatusCode(StatusCodes.OK);
-            ex.getResponseSender().send("OK");
-        };
-
         var pathHandler = new PathHandler();
-        pathHandler.addExactPath("/protected", SecurityHandler.build(okHandler, config));
+        pathHandler.addExactPath("/protected", SecurityHandler.build(ProfileIdHandler.INSTANCE, config));
         pathHandler.addExactPath("/callback", CallbackHandler.build(config, null));
         var logoutHandler = new LogoutHandler(config, "/");
         // RP-initiated logout: also end the session at the IdP

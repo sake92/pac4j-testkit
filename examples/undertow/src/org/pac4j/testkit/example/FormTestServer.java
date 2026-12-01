@@ -1,7 +1,6 @@
 package org.pac4j.testkit.example;
 
 import io.undertow.Undertow;
-import io.undertow.server.HttpHandler;
 import io.undertow.server.handlers.PathHandler;
 import io.undertow.server.handlers.SameSiteCookieHandler;
 import io.undertow.server.session.InMemorySessionManager;
@@ -25,19 +24,10 @@ public class FormTestServer implements AutoCloseable {
         FrameworkAdapter.INSTANCE.applyDefaultSettingsIfUndefined(config);
         config.setProfileManagerFactory(UndertowProfileManager::new);
 
-        var okHandler = (HttpHandler) ex -> {
-            ex.setStatusCode(StatusCodes.OK);
-            ex.getResponseSender().send("OK");
-        };
-        var adminOkHandler = (HttpHandler) ex -> {
-            ex.setStatusCode(StatusCodes.OK);
-            ex.getResponseSender().send("ADMIN OK");
-        };
-
         var pathHandler = new PathHandler();
         pathHandler.addExactPath("/login", FormLoginHandler.create(config));
-        pathHandler.addExactPath("/protected", SecurityHandler.build(okHandler, config));
-        pathHandler.addExactPath("/protected/admin", SecurityHandler.build(adminOkHandler, config, null, "admin"));
+        pathHandler.addExactPath("/protected", SecurityHandler.build(ProfileIdHandler.INSTANCE, config));
+        pathHandler.addExactPath("/protected/admin", SecurityHandler.build(ProfileIdHandler.INSTANCE, config, null, "admin"));
         var logoutHandler = new LogoutHandler(config, "/");
         // logout changes state: POST only, so a link or image cannot log the user out
         pathHandler.addExactPath("/logout", ex -> {

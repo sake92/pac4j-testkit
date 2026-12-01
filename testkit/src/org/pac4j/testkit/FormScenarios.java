@@ -17,7 +17,7 @@ public final class FormScenarios {
         var location = loginResp.headers().get("Location");
         Check.that(location != null && location.contains(PROTECTED_PATH), "POST /login redirect should go to /protected, got: " + location);
         var protectedResp = http.get(serverUrl + PROTECTED_PATH, Map.of());
-        Check.that(protectedResp.statusCode() == 200, "GET /protected after login: expected 200, got " + protectedResp);
+        Check.profile(protectedResp, USERNAME, "GET /protected after login");
     }
 
     /** GET /logout must not log out (logout changes state, so it must be POST-only). */
@@ -37,6 +37,8 @@ public final class FormScenarios {
         Check.that(Check.isRedirect(resp), "POST /login bad creds: expected redirect, got " + resp);
         var location = resp.headers().get("Location");
         Check.that(location != null && location.contains(LOGIN_PATH) && location.contains("error"), "POST /login bad creds redirect should go to /login?error, got: " + location);
+        var after = http.get(serverUrl + PROTECTED_PATH, Map.of());
+        Check.that(after.statusCode() == 302, "GET /protected after failed login: expected 302 redirect to login, got " + after);
     }
 
     /**
@@ -56,7 +58,7 @@ public final class FormScenarios {
         Check.that(location != null && location.contains(PROTECTED_ADMIN_PATH), "POST /login redirect should go to originally requested /protected/admin, got: " + location);
 
         var adminResp = http.get(serverUrl + PROTECTED_ADMIN_PATH, Map.of());
-        Check.that(adminResp.statusCode() == 200, "GET /protected/admin after login: expected 200, got " + adminResp);
+        Check.profile(adminResp, ADMIN_USERNAME, "GET /protected/admin after login");
     }
 
     /** GET /protected with no session -> redirect to /login */

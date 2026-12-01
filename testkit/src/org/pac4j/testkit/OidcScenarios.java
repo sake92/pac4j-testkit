@@ -32,7 +32,7 @@ public final class OidcScenarios {
 
         // GET /protected should initiate OAuth flow and eventually return 200
         var resp = http.getFollowRedirects(serverUrl + PROTECTED_PATH, Map.of());
-        Check.that(resp.statusCode() == 200, "OAuth2 auth code flow: expected 200 after full flow, got " + resp);
+        Check.profile(resp, USERNAME, "OAuth2 auth code flow");
     }
 
     /**
@@ -61,6 +61,10 @@ public final class OidcScenarios {
         var resp = http.get(serverUrl + CALLBACK_PATH + "?error=access_denied&error_description=user+denied", Map.of());
         Check.that(resp.statusCode() != 200, "OAuth callback error: expected non-200 status, got " + resp);
         Check.that(resp.statusCode() == 302 || resp.statusCode() == 403, "OAuth callback error: expected 302 or 403, got " + resp);
+        // the failed callback must not leave an authenticated session behind
+        // (pac4j may answer 401 rather than redirect again: it remembers the failed attempt to avoid redirect loops)
+        var after = http.get(serverUrl + PROTECTED_PATH, Map.of());
+        Check.that(after.statusCode() != 200, "GET /protected after OAuth callback error: must not be authenticated, got " + after);
     }
 
     // --- logout at the IdP ---

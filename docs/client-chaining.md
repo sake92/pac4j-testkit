@@ -9,11 +9,11 @@ Tests JWT + API Key client chaining, checking that the framework activates every
 
 ### runJwtSucceeds(serverUrl)
 1. `GET /protected` with `Authorization: Bearer <valid user token>`
-2. Assert: 200
+2. Assert: 200, body `testuser`
 
 ### runApiKeySucceeds(serverUrl)
 1. `GET /protected` with `X-Api-Key: test-api-key`
-2. Assert: 200
+2. Assert: 200, body `api-key-client`
 
 ### runNeitherFails(serverUrl)
 1. `GET /protected` with no auth headers

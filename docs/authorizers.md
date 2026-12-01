@@ -11,7 +11,7 @@ In pac4j a matcher decides which requests the security check runs on. A request 
 
 ### runMethodMatcherGetAllowed(serverUrl)
 1. `GET /protected` with valid JWT
-2. Assert: 200
+2. Assert: 200, body `testuser`
 
 ### runMethodMatcherGetRequiresAuth(serverUrl)
 1. `GET /protected` with no token
@@ -30,7 +30,7 @@ In pac4j a matcher decides which requests the security check runs on. A request 
 
 ### runPathMatcherProtected(serverUrl)
 1. `GET /protected` with valid JWT
-2. Assert: 200
+2. Assert: 200, body `testuser`
 
 ### runPathMatcherProtectedRequiresAuth(serverUrl)
 1. `GET /protected` with no token

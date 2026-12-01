@@ -7,7 +7,7 @@
 
 ### runHappyPath(serverUrl)
 1. `GET /protected` with `Authorization: Basic dGVzdHVzZXI6dGVzdHBhc3M=`
-2. Assert: 200
+2. Assert: 200, body `testuser`
 
 ### runBadCredentials(serverUrl)
 1. `GET /protected` with Basic header containing wrong password

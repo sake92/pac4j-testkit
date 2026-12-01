@@ -13,7 +13,7 @@ public final class BasicAuthScenarios {
         var http = new TestHttpClient();
         var authHeader = basicAuthHeader(USERNAME, PASSWORD);
         var resp = http.get(serverUrl + PROTECTED_PATH, Map.of("Authorization", authHeader));
-        Check.that(resp.statusCode() == 200, "GET /protected valid basic auth: expected 200, got " + resp);
+        Check.profile(resp, USERNAME, "GET /protected valid basic auth");
     }
 
     public static void runBadCredentials(String serverUrl) throws IOException {

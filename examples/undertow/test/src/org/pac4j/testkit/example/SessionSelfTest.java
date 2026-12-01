@@ -30,4 +30,8 @@ class SessionSelfTest {
     @Test void sessionCookieFlags() throws Exception {
         SessionScenarios.runSessionCookieFlags(serverUrl);
     }
+
+    @Test void concurrentSessionsSeeOwnProfile() throws Exception {
+        SessionScenarios.runConcurrentSessionsSeeOwnProfile(serverUrl);
+    }
 }
