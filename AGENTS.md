@@ -59,7 +59,7 @@ The testkit is **framework-agnostic by inversion of control**:
 | `/other` | GET | Matchers |
 | `/login` | GET, POST | Form |
 | `/callback` | GET | Oidc |
-| `/logout` | POST | Form |
+| `/logout` | POST | Form, Oidc |
 
 ## Tests
 
