@@ -55,7 +55,8 @@ The testkit is **framework-agnostic by inversion of control**:
 | Path | Method | Required for |
 |---|---|---|
 | `/protected` | GET | All mechanisms |
-| `/protected/admin` | GET | JWT, BasicAuth, Form |
+| `/protected/admin` | GET | JWT, Form |
+| `/other` | GET | Matchers |
 | `/login` | GET, POST | Form |
 | `/callback` | GET | Oidc |
 | `/logout` | POST | Form |

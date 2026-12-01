@@ -2,7 +2,7 @@
 
 Framework-agnostic testkit for [pac4j](https://github.com/pac4j/pac4j) security library integrations.
 
-Zero test-framework dependency — failed checks throw `AssertionError`, regardless of the JVM `-ea` flag.
+Zero test-framework dependency — failed checks throw `AssertionError`.
 
 ## Quick Start
 
@@ -13,10 +13,12 @@ Add the dependency to your build:
 <dependency>
     <groupId>ba.sake</groupId>
     <artifactId>pac4j-testkit</artifactId>
-    <version>0.1.0</version>
+    <version>0.2.0</version>
     <scope>test</scope>
 </dependency>
 ```
+
+Snapshots of `main` are published to `https://central.sonatype.com/repository/maven-snapshots`.
 
 ### 1. Implement the mandated endpoints
 
@@ -26,6 +28,7 @@ Expose the endpoints relevant to the auth mechanisms you are testing:
 |------|--------|---------|--------------|
 | `/protected` | GET | Any valid auth -> 200 | All mechanisms |
 | `/protected/admin` | GET | Admin role -> 200, user -> 403 | JWT, Form |
+| `/other` | GET | Excluded by the path matcher -> 200 without auth | Matchers |
 | `/login` | GET | Form login page (HTML) | Form |
 | `/login` | POST | Form submit (username+password) | Form |
 | `/callback` | GET | OIDC callback | Oidc |
@@ -56,10 +59,6 @@ class MyFrameworkJwtIntegrationTest {
 }
 ```
 
-### 3. Run your tests
-
-The testkit scenarios throw `AssertionError` on failure with descriptive messages.
-
 ## Scope
 
 The scenarios check how a framework integrates pac4j and what a client can observe over HTTP: status codes, redirects, headers, cookies and sessions. They do not re-test pac4j's own logic (token signature checks, OIDC token validation, state/nonce handling): pac4j decides those no matter which framework hosts it.
@@ -79,16 +78,7 @@ The scenarios check how a framework integrates pac4j and what a client can obser
 
 ## Additional Notes
 
-**OIDC testing** requires the `MockOAuth2Server` dependency:
-
-```
-<dependency>
-    <groupId>no.nav.security</groupId>
-    <artifactId>mock-oauth2-server</artifactId>
-    <version>4.0.0</version>
-    <scope>test</scope>
-</dependency>
-```
+**OIDC testing** uses `MockOAuth2Server` (`no.nav.security:mock-oauth2-server`), which comes with the testkit as a transitive dependency.
 
 **TestTokens** provides pre-built JWT tokens for all admin/user/expired/garbage scenarios.  
 **TestConstants** defines all endpoint paths, credentials, and role constants — use these to wire your mandated endpoints.  
