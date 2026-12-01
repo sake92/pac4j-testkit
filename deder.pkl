@@ -2,6 +2,11 @@ amends "https://sake92.github.io/deder/config/early-access/DederProject.pkl"
 
 local const pac4jVersion = "6.5.3"
 
+local const publishRepo = if (read?("env:DEDER_VERSION_SNAPSHOT") == "true")
+  new SonatypeSnapshotRepo { id = "sonatype" }
+else
+  new SonatypeCentralRepo { id = "sonatype" }
+
 local const testkit: JavaModule = new {
   id = "pac4j-testkit"
   root = "testkit"
@@ -15,6 +20,7 @@ local const testkit: JavaModule = new {
     "no.nav.security:mock-oauth2-server:4.0.0"
   }
   publish = true
+  publishTo = publishRepo
   pomSettings {
     groupId = "ba.sake"
     artifactId = "pac4j-testkit"

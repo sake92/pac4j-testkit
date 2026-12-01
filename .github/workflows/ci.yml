@@ -5,7 +5,7 @@ on:
   push:
     branches: main
   pull_request:
-  workflow_call:
+  workflow_call:  # allow this workflow to be called from other workflows (release.yml)
 
 jobs:
   test:
@@ -31,3 +31,37 @@ jobs:
         run: deder exec -t compile
       - name: Test
         run: deder exec -t test
+
+
+  publish-snapshots:
+    name: publish snapshots
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'sake92/pac4j-testkit'
+    needs: test
+    runs-on: ubuntu-latest
+    # Queue snapshot publishes so an older commit can't overwrite a newer one mid-flight.
+    concurrency:
+      group: publish-snapshots
+      cancel-in-progress: false
+    env:
+      # Git-derived version is always -SNAPSHOT (even on a tagged commit), and publishes go to the snapshot repo.
+      # Releases are published only by release.yml, so a tag pushed mid-run can't turn this into a release.
+      DEDER_VERSION_SNAPSHOT: true
+      DEDER_SONATYPE_USERNAME: ${{ secrets.SONATYPE_USERNAME }}
+      DEDER_SONATYPE_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: coursier/cache-action@v7
+        with:
+          extraFiles: deder.pkl
+      - uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - name: Set up Homebrew
+        uses: Homebrew/actions/setup-homebrew@main
+      - name: Install deder
+        run: brew install sake92/tap/deder
+      - name: Publish snapshots
+        run: deder exec -t publish
