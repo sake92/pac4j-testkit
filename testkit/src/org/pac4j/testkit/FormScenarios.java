@@ -20,6 +20,16 @@ public final class FormScenarios {
         Check.that(protectedResp.statusCode() == 200, "GET /protected after login: expected 200, got " + protectedResp);
     }
 
+    /** GET /logout must not log out (logout changes state, so it must be POST-only). */
+    public static void runLogoutRequiresPost(String serverUrl) throws IOException {
+        var http = new TestHttpClient();
+        var login = http.post(serverUrl + LOGIN_PATH, Map.of("username", USERNAME, "password", PASSWORD));
+        Check.that(Check.isRedirect(login), "POST /login: expected redirect, got " + login);
+        http.get(serverUrl + LOGOUT_PATH, Map.of());
+        var resp = http.get(serverUrl + PROTECTED_PATH, Map.of());
+        Check.that(resp.statusCode() == 200, "GET /logout must not log out: GET /protected afterwards expected 200, got " + resp);
+    }
+
     /** POST /login with wrong password -> redirect to /login?error */
     public static void runBadCredentials(String serverUrl) throws IOException {
         var http = new TestHttpClient();

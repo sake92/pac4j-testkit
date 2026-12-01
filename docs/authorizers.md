@@ -47,6 +47,10 @@ In pac4j a matcher decides which requests the security check runs on. A request 
 1. `GET /protected` with valid JWT
 2. Assert: 200
 
+### runPathMatcherProtectedRequiresAuth(serverUrl)
+1. `GET /protected` with no token
+2. Assert: 401 (without this, a server with no security at all would pass)
+
 ### runPathMatcherOtherPublic(serverUrl)
 1. `GET /other` with no auth
 2. Assert: 200 (path excluded from security)

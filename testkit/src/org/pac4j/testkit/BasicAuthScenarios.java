@@ -21,12 +21,21 @@ public final class BasicAuthScenarios {
         var authHeader = basicAuthHeader(USERNAME, "wrongpass");
         var resp = http.get(serverUrl + PROTECTED_PATH, Map.of("Authorization", authHeader));
         Check.that(resp.statusCode() == 401, "GET /protected bad basic auth: expected 401, got " + resp);
+        checkChallenge(resp);
     }
 
     public static void runMissingAuth(String serverUrl) throws IOException {
         var http = new TestHttpClient();
         var resp = http.get(serverUrl + PROTECTED_PATH, Map.of());
         Check.that(resp.statusCode() == 401, "GET /protected no basic auth header: expected 401, got " + resp);
+        checkChallenge(resp);
+    }
+
+    /** RFC 7235: a 401 must carry a challenge telling the client how to authenticate. */
+    private static void checkChallenge(HttpResponse resp) {
+        var challenge = resp.headers().get("WWW-Authenticate");
+        Check.that(challenge != null && challenge.regionMatches(true, 0, "Basic", 0, 5),
+                "401 must include a WWW-Authenticate: Basic challenge, got: " + challenge);
     }
 
     private static String basicAuthHeader(String username, String password) {

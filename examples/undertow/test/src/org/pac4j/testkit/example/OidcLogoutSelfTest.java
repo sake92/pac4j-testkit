@@ -29,4 +29,8 @@ class OidcLogoutSelfTest {
     @Test void logout() throws Exception {
         OidcScenarios.runLogout(serverUrl, mockServer);
     }
+
+    @Test void rpInitiatedLogout() throws Exception {
+        OidcScenarios.runRpInitiatedLogout(serverUrl, mockServer);
+    }
 }

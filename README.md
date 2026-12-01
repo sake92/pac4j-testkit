@@ -62,18 +62,22 @@ class MyFrameworkJwtIntegrationTest {
 
 The testkit scenarios throw `AssertionError` on failure with descriptive messages.
 
+## Scope
+
+The scenarios check how a framework integrates pac4j and what a client can observe over HTTP: status codes, redirects, headers, cookies and sessions. They do not re-test pac4j's own logic (token signature checks, OIDC token validation, state/nonce handling): pac4j decides those no matter which framework hosts it.
+
 ## Auth Mechanisms
 
 | Mechanism | Scenarios | Documentation |
 |-----------|-----------|---------------|
 | JWT (Bearer token) | 6 | [docs/jwt.md](docs/jwt.md) |
-| Form login | 6 | [docs/form.md](docs/form.md) |
-| OIDC (authorization code) | 4 | [docs/oidc.md](docs/oidc.md) |
+| Form login | 7 | [docs/form.md](docs/form.md) |
+| OIDC (authorization code) | 5 | [docs/oidc.md](docs/oidc.md) |
 | HTTP Basic Auth | 3 | [docs/basic-auth.md](docs/basic-auth.md) |
 | API Key | 3 | [docs/apikey.md](docs/apikey.md) |
-| Client chaining (JWT + API Key) | 6 | [docs/client-chaining.md](docs/client-chaining.md) |
-| Authorizers (roles, method, path) | 6 | [docs/authorizers.md](docs/authorizers.md) |
-| Session management | 2 | [docs/sessions.md](docs/sessions.md) |
+| Client chaining (JWT + API Key) | 5 | [docs/client-chaining.md](docs/client-chaining.md) |
+| Authorizers (roles, method, path) | 8 | [docs/authorizers.md](docs/authorizers.md) |
+| Session management | 4 | [docs/sessions.md](docs/sessions.md) |
 
 ## Additional Notes
 

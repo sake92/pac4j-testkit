@@ -23,6 +23,10 @@ class PathMatcherSelfTest {
         AuthorizerScenarios.runPathMatcherProtected(serverUrl);
     }
 
+    @Test void protectedRequiresAuth() throws Exception {
+        AuthorizerScenarios.runPathMatcherProtectedRequiresAuth(serverUrl);
+    }
+
     @Test void otherPublic() throws Exception {
         AuthorizerScenarios.runPathMatcherOtherPublic(serverUrl);
     }

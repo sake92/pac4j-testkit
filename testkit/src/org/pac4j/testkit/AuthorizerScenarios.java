@@ -73,6 +73,13 @@ public final class AuthorizerScenarios {
         Check.that(resp.statusCode() == 200, "pathMatcher /protected: expected 200, got " + resp);
     }
 
+    /** GET /protected with no token -> 401 (the path matcher must not disable security on /protected) */
+    public static void runPathMatcherProtectedRequiresAuth(String serverUrl) throws IOException {
+        var http = new TestHttpClient();
+        var resp = http.get(serverUrl + PROTECTED_PATH, Map.of());
+        Check.that(resp.statusCode() == 401, "pathMatcher /protected no token: expected 401, got " + resp);
+    }
+
     /** GET /other with no auth -> 200 (path excluded from security) */
     public static void runPathMatcherOtherPublic(String serverUrl) throws IOException {
         var http = new TestHttpClient();

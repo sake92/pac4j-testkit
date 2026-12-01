@@ -11,11 +11,17 @@ import java.util.*;
  */
 class TestHttpClient {
 
+    private final InMemoryCookieJar jar;
     private final OkHttpClient noFollowClient;
 
     TestHttpClient() {
+        this(new InMemoryCookieJar());
+    }
+
+    private TestHttpClient(InMemoryCookieJar jar) {
+        this.jar = jar;
         this.noFollowClient = new OkHttpClient.Builder()
-                .cookieJar(new InMemoryCookieJar())
+                .cookieJar(jar)
                 .followRedirects(false)
                 .followSslRedirects(false)
                 .build();
@@ -57,14 +63,23 @@ class TestHttpClient {
         return call(followClient, req.build());
     }
 
+    /** A new client holding a copy of this client's current cookies (e.g. an attacker who obtained them). */
+    TestHttpClient withCopiedCookies() {
+        var copy = new InMemoryCookieJar();
+        synchronized (jar) {
+            copy.store.addAll(jar.store);
+        }
+        return new TestHttpClient(copy);
+    }
+
     private HttpResponse call(OkHttpClient client, Request req) throws IOException {
         try (var resp = client.newCall(req).execute()) {
-            var hdrs = new HashMap<String, String>();
+            var hdrs = new TreeMap<String, String>(String.CASE_INSENSITIVE_ORDER);
             for (var name : resp.headers().names()) {
                 hdrs.put(name, resp.headers().get(name));
             }
             var body = resp.body() != null ? resp.body().string() : "";
-            return new HttpResponse(resp.code(), hdrs, body);
+            return new HttpResponse(resp.code(), hdrs, resp.headers("Set-Cookie"), body);
         }
     }
 

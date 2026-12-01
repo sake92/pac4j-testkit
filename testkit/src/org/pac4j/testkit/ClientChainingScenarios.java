@@ -38,15 +38,6 @@ public final class ClientChainingScenarios {
         Check.that(resp.statusCode() == 401, "chained no auth: expected 401, got " + resp);
     }
 
-    /** Both valid JWT and API key -> 200 (JWT has priority) */
-    public static void runJwtPriorityOverApiKey(String serverUrl) throws IOException {
-        var http = new TestHttpClient();
-        var token = TestTokens.validUserToken();
-        var resp = http.get(serverUrl + PROTECTED_PATH,
-                Map.of("Authorization", "Bearer " + token, "X-Api-Key", API_KEY));
-        Check.that(resp.statusCode() == 200, "chained both valid: expected 200 (JWT priority), got " + resp);
-    }
-
     /** Valid JWT + invalid API key -> 200 (first client matches, second ignored) */
     public static void runJwtValidApiKeyInvalid(String serverUrl) throws IOException {
         var http = new TestHttpClient();

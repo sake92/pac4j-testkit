@@ -3,6 +3,7 @@ package org.pac4j.testkit.example;
 import io.undertow.Undertow;
 import io.undertow.server.HttpHandler;
 import io.undertow.server.handlers.PathHandler;
+import io.undertow.server.handlers.SameSiteCookieHandler;
 import io.undertow.server.session.InMemorySessionManager;
 import io.undertow.server.session.SessionAttachmentHandler;
 import io.undertow.server.session.SessionCookieConfig;
@@ -36,12 +37,12 @@ public class BasicAuthTestServer implements AutoCloseable {
         pathHandler.addExactPath("/protected/admin", SecurityHandler.build(adminOkHandler, config, null, "admin"));
 
         var sessionManager = new InMemorySessionManager("SessionManager");
-        var sessionConfig = new SessionCookieConfig();
+        var sessionConfig = new SessionCookieConfig().setHttpOnly(true);
         var sessionHandler = new SessionAttachmentHandler(pathHandler, sessionManager, sessionConfig);
 
         server = Undertow.builder()
             .addHttpListener(0, "localhost")
-            .setHandler(sessionHandler)
+            .setHandler(new SameSiteCookieHandler(sessionHandler, "Lax"))
             .build();
         server.start();
         port = ((InetSocketAddress) server.getListenerInfo().get(0).getAddress()).getPort();

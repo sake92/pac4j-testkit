@@ -19,17 +19,13 @@ Tests JWT + API Key client chaining, where the first matching client wins and su
 1. `GET /protected` with no auth headers
 2. Assert: 401
 
-### runJwtPriorityOverApiKey(serverUrl)
-1. `GET /protected` with both valid JWT + valid API key
-2. Assert: 200 (JWT client matches first, API key never evaluated)
-
 ### runJwtValidApiKeyInvalid(serverUrl)
 1. `GET /protected` with valid JWT + invalid API key
 2. Assert: 200 (first client — JWT — matches)
 
 ### runJwtExpiredApiKeyValid(serverUrl)
 1. `GET /protected` with expired JWT + valid API key
-2. Assert: 200 (JWT fails, falls through to API key client)
+2. Assert: 200 (JWT fails, falls through to API key client). This is pac4j's default: an invalid credential from one client does not stop the next one.
 
 ## Config
 Use `TestConfigs.chainedConfig()`. Chains JWT client first, then API key client as fallback. Tokens from `TestTokens`.

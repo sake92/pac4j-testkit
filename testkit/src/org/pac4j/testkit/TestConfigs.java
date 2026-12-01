@@ -116,8 +116,8 @@ public final class TestConfigs {
      */
     public static Config oidcConfig(String mockOAuthServerUrl) {
         var oidcConfig = new OidcConfiguration();
-        oidcConfig.setClientId("test-client-id");
-        oidcConfig.setSecret("test-client-secret");
+        oidcConfig.setClientId(TestConstants.OIDC_CLIENT_ID);
+        oidcConfig.setSecret(TestConstants.OIDC_CLIENT_SECRET);
         oidcConfig.setDiscoveryURI(mockOAuthServerUrl + "/default/.well-known/openid-configuration");
         var oidcClient = new OidcClient(oidcConfig);
         oidcClient.setName("OidcClient");

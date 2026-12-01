@@ -78,6 +78,8 @@ final class FormLoginHandler {
             var profile = validatedCreds.get().getUserProfile();
 
             if (profile != null) {
+                // new session id on login: a pre-login session id (possibly planted) must not become authenticated
+                sessionStore.renewSession(context);
                 var profileManager = config.getProfileManagerFactory().apply(context, sessionStore);
                 profileManager.save(true, profile, false);
 

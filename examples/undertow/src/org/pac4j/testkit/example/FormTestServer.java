@@ -3,9 +3,11 @@ package org.pac4j.testkit.example;
 import io.undertow.Undertow;
 import io.undertow.server.HttpHandler;
 import io.undertow.server.handlers.PathHandler;
+import io.undertow.server.handlers.SameSiteCookieHandler;
 import io.undertow.server.session.InMemorySessionManager;
 import io.undertow.server.session.SessionAttachmentHandler;
 import io.undertow.server.session.SessionCookieConfig;
+import io.undertow.util.Methods;
 import io.undertow.util.StatusCodes;
 import java.net.InetSocketAddress;
 import org.pac4j.core.adapter.FrameworkAdapter;
@@ -36,15 +38,23 @@ public class FormTestServer implements AutoCloseable {
         pathHandler.addExactPath("/login", FormLoginHandler.create(config));
         pathHandler.addExactPath("/protected", SecurityHandler.build(okHandler, config));
         pathHandler.addExactPath("/protected/admin", SecurityHandler.build(adminOkHandler, config, null, "admin"));
-        pathHandler.addExactPath("/logout", new LogoutHandler(config, "/"));
+        var logoutHandler = new LogoutHandler(config, "/");
+        // logout changes state: POST only, so a link or image cannot log the user out
+        pathHandler.addExactPath("/logout", ex -> {
+            if (Methods.POST.equals(ex.getRequestMethod())) {
+                logoutHandler.handleRequest(ex);
+            } else {
+                ex.setStatusCode(StatusCodes.METHOD_NOT_ALLOWED);
+            }
+        });
 
         var sessionManager = new InMemorySessionManager("SessionManager");
-        var sessionConfig = new SessionCookieConfig();
+        var sessionConfig = new SessionCookieConfig().setHttpOnly(true);
         var sessionHandler = new SessionAttachmentHandler(pathHandler, sessionManager, sessionConfig);
 
         server = Undertow.builder()
             .addHttpListener(0, "localhost")
-            .setHandler(sessionHandler)
+            .setHandler(new SameSiteCookieHandler(sessionHandler, "Lax"))
             .build();
         server.start();
         port = ((InetSocketAddress) server.getListenerInfo().get(0).getAddress()).getPort();

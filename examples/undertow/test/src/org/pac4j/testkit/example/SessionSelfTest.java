@@ -26,4 +26,12 @@ class SessionSelfTest {
     @Test void sessionIsolation() throws Exception {
         SessionScenarios.runSessionIsolation(serverUrl);
     }
+
+    @Test void sessionFixation() throws Exception {
+        SessionScenarios.runSessionFixation(serverUrl);
+    }
+
+    @Test void sessionCookieFlags() throws Exception {
+        SessionScenarios.runSessionCookieFlags(serverUrl);
+    }
 }

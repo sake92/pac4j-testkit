@@ -5,7 +5,7 @@
 - `POST /login` — form submit; success redirects to originally requested URL; failure redirects to /login?error
 - `GET /protected` — requires authenticated session
 - `GET /protected/admin` — admin role required
-- `POST /logout` — session invalidation
+- `POST /logout` — session invalidation; POST only (GET must not log out)
 
 ## Scenarios
 
@@ -14,6 +14,11 @@
 2. Assert: 302 or 303 redirect to /protected
 3. `GET /protected`
 4. Assert: 200
+
+### runLogoutRequiresPost(serverUrl)
+1. Log in
+2. `GET /logout`
+3. `GET /protected` → 200 (still logged in: logout changes state, so it must be POST-only)
 
 ### runBadCredentials(serverUrl)
 1. `POST /login` with `username=testuser&password=wrongpassword`
